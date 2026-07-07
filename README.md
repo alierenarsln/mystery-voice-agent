@@ -147,22 +147,46 @@ curl -X POST "http://localhost:3000/api/audits/<CALL_ID>" \
 
 ---
 
-## 5) Vercel'e Deploy
+## 5) Coolify'a Deploy
 
-1. Repo'yu GitHub'a push edin, [vercel.com](https://vercel.com)'de import edin.
-2. **Environment Variables**: `.env.local`'deki tüm değişkenleri Vercel'e girin.
-   `NEXT_PUBLIC_SITE_URL`'i Vercel prod URL'iniz yapın.
-3. **Supabase Auth → URL Configuration**: Site URL ve Redirect URLs'e Vercel
-   adresinizi + `https://<vercel>/auth/callback` ekleyin.
-4. **Vapi Assistant → Server URL**: `https://<vercel>/api/vapi/webhook`.
-5. Deploy edin. `vercel.json` günlük cron'u (`0 9 * * *`) otomatik kurar; Vercel,
-   `CRON_SECRET` env'i tanımlıysa cron isteğine `Authorization: Bearer` header'ı
-   ekler — route bunu doğrular.
+Proje bir **standalone Dockerfile** ile gelir; Coolify bunu otomatik algılar.
+
+1. **Kaynak:** Coolify → *New Resource* → *Private/Public Repository* →
+   `alierenarsln/mystery-voice-agent`, branch `main`. **Build Pack: Dockerfile**.
+2. **Port:** `3000` (Dockerfile `EXPOSE 3000`, `HOSTNAME=0.0.0.0`).
+3. **Domain:** bir FQDN atayın ve HTTPS'i açın (ör. `https://mvs.alanadınız.com`).
+4. **Environment Variables** (Coolify → *Environment Variables*):
+   `.env.local`'deki tüm değişkenleri girin. `NEXT_PUBLIC_SITE_URL`'i Coolify
+   domain'iniz yapın.
+   > ⚠️ **Build-time değişkenler:** `NEXT_PUBLIC_SUPABASE_URL`,
+   > `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` client bundle'a
+   > **build sırasında** gömülür. Coolify'da bu üçünü **"Build Variable / Build
+   > Time"** olarak işaretleyin — Dockerfile bunları `ARG` olarak alır. Aksi
+   > halde tarayıcı Supabase'e bağlanamaz.
+5. **Supabase Auth → URL Configuration:** Site URL + Redirect URLs'e domain'inizi
+   ve `https://<domain>/auth/callback` ekleyin.
+6. **Vapi Assistant → Server URL:** `https://<domain>/api/vapi/webhook` + bir
+   secret (aynı değeri `VAPI_WEBHOOK_SECRET`'e girin).
+7. **Deploy** edin. Her `git push` (main) otomatik yeniden deploy tetikler.
+
+### Cron (Coolify Scheduled Task)
+Vercel cron yerine Coolify'ın **Scheduled Tasks** özelliğini kullanın:
+Uygulama kaynağı → *Scheduled Tasks* → *Add*:
+- **Command:**
+  ```
+  curl -fsS "http://127.0.0.1:3000/api/calls/schedule" -H "Authorization: Bearer $CRON_SECRET"
+  ```
+- **Frequency:** `0 9 * * *`
+- **Container:** uygulama container'ı (curl imajda kurulu).
 
 > **Cron mantığı:** Route her gün çalışır ama her hedef için, ayda ortalama
 > `monthly_calls` (2-3) arama olacak şekilde **olasılıksal** karar verir. Böylece
-> aramalar aya yayılır, hepsi tek günde yapılmaz. Cron 09:00 UTC'de tetiklenir
-> (TR saatiyle ~12:00, iş saati içinde).
+> aramalar aya yayılır, hepsi tek günde yapılmaz. `0 9 * * *` sunucu saatiyle
+> 09:00'dur; iş saatine denk gelecek şekilde ayarlayın.
+
+> **Vercel alternatifi:** İsterseniz `vercel.json` da repoda duruyor; Vercel'e
+> import edip env'leri girer ve `NEXT_PUBLIC_SITE_URL`'i Vercel URL'i yaparsanız
+> cron'u otomatik kurar (Dockerfile'ı yok sayar). İki hedeften birini seçin.
 
 ---
 
