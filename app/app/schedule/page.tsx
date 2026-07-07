@@ -78,7 +78,7 @@ export default function SchedulePage() {
             {rows.map((c, i) => (
               <Link
                 key={c.id}
-                href={`/calls/${c.id}`}
+                href={`/app/calls/${c.id}`}
                 className="grid items-center gap-3 transition-colors hover:bg-muted"
                 style={{
                   gridTemplateColumns: "1fr 150px 160px 100px 24px",

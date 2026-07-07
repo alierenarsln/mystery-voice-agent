@@ -2,10 +2,20 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Refreshes the Supabase session on every request and guards dashboard routes.
- * API routes are excluded (they authenticate via service key / CRON_SECRET).
+ * Guards the authenticated app under /app. The public marketing landing ("/")
+ * and other public pages skip the auth check entirely (fast, no Supabase call).
+ * API routes authenticate via service key / CRON_SECRET and are excluded.
  */
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isProtected = pathname === "/app" || pathname.startsWith("/app/");
+  const isAuthRoute = pathname.startsWith("/login");
+
+  // Public pages (landing, etc.) — no session work needed.
+  if (!isProtected && !isAuthRoute) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -33,20 +43,17 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-  const isAuthRoute = pathname.startsWith("/login");
-
-  // Not signed in and trying to reach a protected page → login.
-  if (!user && !isAuthRoute) {
+  // Not signed in and trying to reach the app → login.
+  if (!user && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  // Already signed in and on the login page → dashboard.
+  // Already signed in and on the login page → app.
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/app";
     return NextResponse.redirect(url);
   }
 
@@ -54,8 +61,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Run on everything except static assets, images, and API/auth callback routes.
   matcher: [
-    "/((?!api|auth/callback|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api|auth/callback|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)",
   ],
 };

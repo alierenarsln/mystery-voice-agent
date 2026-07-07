@@ -18,10 +18,10 @@ import {
 } from "lucide-react";
 
 const nav = [
-  { href: "/", key: "nav.overview" as DictKey, icon: LayoutDashboard },
-  { href: "/targets", key: "nav.targets" as DictKey, icon: Users },
-  { href: "/scenarios", key: "nav.scenarios" as DictKey, icon: ListChecks },
-  { href: "/schedule", key: "nav.schedule" as DictKey, icon: CalendarClock },
+  { href: "/app", key: "nav.overview" as DictKey, icon: LayoutDashboard },
+  { href: "/app/targets", key: "nav.targets" as DictKey, icon: Users },
+  { href: "/app/scenarios", key: "nav.scenarios" as DictKey, icon: ListChecks },
+  { href: "/app/schedule", key: "nav.schedule" as DictKey, icon: CalendarClock },
 ];
 
 function LogoMark() {
@@ -51,7 +51,7 @@ function LogoMark() {
 }
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return href === "/app" ? pathname === "/app" : pathname.startsWith(href);
 }
 
 export function DashboardShell({
@@ -67,7 +67,7 @@ export function DashboardShell({
   const { theme, toggleTheme } = useTheme();
 
   const activeItem = nav.find((n) => isActive(pathname, n.href)) ?? nav[0];
-  const title = pathname.startsWith("/calls")
+  const title = pathname.startsWith("/app/calls")
     ? "Arama Detayı"
     : t(lang, activeItem.key);
   const initials = (email ?? "MV").slice(0, 2).toUpperCase();

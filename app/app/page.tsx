@@ -244,7 +244,7 @@ export default function OverviewPage() {
                 return (
                   <Link
                     key={c.id}
-                    href={`/calls/${c.id}`}
+                    href={`/app/calls/${c.id}`}
                     className="grid items-center gap-3 rounded-md transition-colors hover:bg-muted"
                     style={{
                       gridTemplateColumns: "1fr 150px 70px 92px 24px",
