@@ -163,7 +163,7 @@ export default function OverviewPage() {
               )
             }
             icon={k.icon}
-            hint={lang === "tr" ? "son 30 arama" : "last 30 calls"}
+            hint={lang === "tr" ? "son 50 arama" : "last 50 calls"}
           />
         ))}
       </div>

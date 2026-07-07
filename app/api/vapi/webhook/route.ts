@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ignored: type ?? "unknown" });
   }
 
-  const vapiCallId = pick<string>(message, ["call.id", "callId", "call.orgId"]);
+  const vapiCallId = pick<string>(message, ["call.id", "callId", "id"]);
   if (!vapiCallId) {
     return NextResponse.json({ error: "no call id" }, { status: 400 });
   }
