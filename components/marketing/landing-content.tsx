@@ -66,11 +66,12 @@ export function LandingContent() {
   const [open, setOpen] = React.useState(0);
 
   // Deterministic hero waveform heights (SSR-safe).
+  // Integer heights → identical string on server & client (no hydration mismatch).
   const waveBars = React.useMemo(
     () =>
       Array.from({ length: 40 }, (_, i) => {
         const base = 30 + Math.sin(i / 2.4) * 22 + ((i * 37) % 18);
-        return Math.max(12, Math.min(96, base));
+        return Math.round(Math.max(12, Math.min(96, base)));
       }),
     []
   );
