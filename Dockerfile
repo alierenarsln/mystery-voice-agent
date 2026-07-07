@@ -43,3 +43,5 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]
+
+# build: force fresh image (coolify was reusing a stale cached image by git-sha)
