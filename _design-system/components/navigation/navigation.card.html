@@ -1,0 +1,42 @@
+<!-- @dsCard group="Components" viewport="700x180" name="Navigation · Tabs" subtitle="Underline and pill tab bars" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../styles.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  body { margin: 0; padding: 22px; background: var(--surface-page); font-family: var(--font-sans); display: flex; flex-direction: column; gap: 20px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { Tabs, Icon } = window.MysteryVoiceDesignSystem_7ed985;
+function Demo() {
+  const [a, setA] = React.useState('overview');
+  const [b, setB] = React.useState('30d');
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <Tabs variant="underline" value={a} onChange={setA} items={[
+        { value:'overview', label:'Genel Bakış', icon:<Icon name="layout-dashboard" size={15} /> },
+        { value:'calls', label:'Aramalar', badge: 128 },
+        { value:'scenarios', label:'Senaryolar' },
+        { value:'schedule', label:'Zamanlama' },
+      ]} />
+      <Tabs variant="pill" value={b} onChange={setB} items={[
+        { value:'7d', label:'7 gün' },
+        { value:'30d', label:'30 gün' },
+        { value:'90d', label:'90 gün' },
+      ]} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg width="220" height="48" viewBox="0 0 220 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mystery Voice">
+  <rect x="0" y="9" width="30" height="30" rx="8" fill="#2563EB"></rect>
+  <g transform="translate(3 12) scale(0.94)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8v8"></path><path d="M6.5 4v16"></path><path d="M10 7v10"></path><path d="M12.5 12.5l3 3 6.5-8"></path>
+  </g>
+  <text x="42" y="31" font-family="&#39;Inter Tight&#39;,&#39;Inter&#39;,sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3">
+    <tspan fill="#FFFFFF">Mystery</tspan><tspan fill="#3B82F6">Voice</tspan>
+  </text>
+</svg>

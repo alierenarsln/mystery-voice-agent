@@ -1,0 +1,83 @@
+<!-- @dsCard group="Dashboard" viewport="1320x860" name="Mystery Voice Dashboard" subtitle="Overview · Targets · Scenarios · Call Detail · Schedule" -->
+<!-- @startingPoint section="Dashboard" subtitle="Full audit dashboard — 5 interactive screens" viewport="1320x860" -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mystery Voice — Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo/favicon-32.svg" />
+<link rel="stylesheet" href="../../styles.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--font-sans); background: var(--surface-page); color: var(--foreground); }
+  #root { height: 100vh; }
+  a { color: var(--primary); }
+  a:hover { color: var(--blue-700); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="data.js"></script>
+<script type="text/babel" src="AppShell.jsx"></script>
+<script type="text/babel" src="OverviewScreen.jsx"></script>
+<script type="text/babel" src="TargetsScreen.jsx"></script>
+<script type="text/babel" src="ScenariosScreen.jsx"></script>
+<script type="text/babel" src="CallDetailScreen.jsx"></script>
+<script type="text/babel" src="ScheduleScreen.jsx"></script>
+<script type="text/babel">
+const TITLES = {
+  overview: 'Genel Bakış', targets: 'Numaralar & Hedefler', scenarios: 'Senaryolar',
+  schedule: 'Zamanlama', call: 'Arama Detayı',
+};
+
+function App() {
+  const [view, setView] = React.useState('overview');
+  const [dark, setDark] = React.useState(false);
+  const [lang, setLang] = React.useState('TR');
+  const [demo, setDemo] = React.useState('ready');
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
+
+  const navKey = view === 'call' ? 'overview' : view;
+  const { Sidebar, Topbar, OverviewScreen, TargetsScreen, ScenariosScreen, CallDetailScreen, ScheduleScreen } = window;
+  const { Tabs } = window.MysteryVoiceDesignSystem_7ed985;
+  const stateSwitch = (
+    <Tabs variant="pill" value={demo} onChange={setDemo} items={[
+      { value: 'ready', label: 'Dolu' }, { value: 'loading', label: 'Yükleniyor' },
+      { value: 'empty', label: 'Boş' }, { value: 'error', label: 'Hata' },
+    ]} />
+  );
+
+  return (
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
+      <Sidebar active={navKey} onNavigate={setView} />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Topbar title={TITLES[view]} lang={lang} onLang={setLang} dark={dark} onDark={() => setDark(d => !d)} right={stateSwitch} />
+        <main style={{ flex: 1, overflow: 'auto', padding: 24 }}>
+          <div style={{ maxWidth: 1180, margin: '0 auto' }}>
+            {view === 'overview' && <OverviewScreen state={demo} onOpenCall={() => setView('call')} />}
+            {view === 'targets' && <TargetsScreen state={demo} />}
+            {view === 'scenarios' && <ScenariosScreen state={demo} />}
+            {view === 'schedule' && <ScheduleScreen state={demo} />}
+            {view === 'call' && <CallDetailScreen state={demo} onBack={() => setView('overview')} />}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

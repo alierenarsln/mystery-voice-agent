@@ -1,0 +1,19 @@
+<!-- @dsCard group="Spacing" viewport="700x160" name="Elevation" subtitle="Light layered shadows" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  body { margin:0; padding:24px; background:var(--surface-page); font-family:var(--font-sans); }
+  .row { display:flex; gap:24px; }
+  .u { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .b { width:96px; height:60px; background:var(--surface-card); border-radius:var(--radius-lg); border:1px solid var(--border); }
+  .k { font-family:var(--font-mono); font-size:11px; color:var(--muted-foreground); }
+</style></head>
+<body>
+<div class="row">
+  <div class="u"><div class="b" style="box-shadow:var(--shadow-xs)"></div><span class="k">xs</span></div>
+  <div class="u"><div class="b" style="box-shadow:var(--shadow-sm)"></div><span class="k">sm · card</span></div>
+  <div class="u"><div class="b" style="box-shadow:var(--shadow-md)"></div><span class="k">md · hover</span></div>
+  <div class="u"><div class="b" style="box-shadow:var(--shadow-lg)"></div><span class="k">lg · overlay</span></div>
+</div>
+</body></html>

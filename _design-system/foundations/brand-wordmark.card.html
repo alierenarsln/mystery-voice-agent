@@ -1,0 +1,29 @@
+<!-- @dsCard group="Brand" viewport="700x200" name="Logo & Wordmark" subtitle="Audit + soundwave mark — light/dark, wordmark, icon-only" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  body { margin:0; padding:0; background:var(--surface-card); font-family:var(--font-sans); display:flex; }
+  .col { flex:1; display:flex; flex-direction:column; gap:20px; align-items:flex-start; justify-content:center; padding:26px 28px; }
+  .light { background:#fff; }
+  .dark { background:var(--navy-900); }
+  .row { display:flex; align-items:center; gap:16px; }
+  .cap { font-size:11px; font-family:var(--font-mono); }
+</style></head>
+<body>
+<div class="col light">
+  <img src="../assets/logo/mv-wordmark-light.svg" height="34" alt="MysteryVoice" />
+  <div class="row">
+    <img src="../assets/logo/mv-mark-tile.svg" width="44" height="44" alt="tile" />
+    <img src="../assets/logo/favicon-32.svg" width="32" height="32" alt="favicon" />
+    <span class="cap" style="color:var(--muted-foreground)">wordmark · tile · favicon</span>
+  </div>
+</div>
+<div class="col dark">
+  <img src="../assets/logo/mv-wordmark-dark.svg" height="34" alt="MysteryVoice" />
+  <div class="row">
+    <img src="../assets/logo/mv-mark-tile.svg" width="44" height="44" alt="tile" />
+    <span class="cap" style="color:#A9BAD6">icon-only for collapsed nav</span>
+  </div>
+</div>
+</body></html>

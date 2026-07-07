@@ -1,0 +1,13 @@
+/* Mystery Voice — Webfonts
+
+   ACTIVE (default): Google Fonts CDN — works out of the box.
+     Inter (UI/body), Inter Tight (display), JetBrains Mono (tabular data).
+
+   SELF-HOST (KVKK-friendly, offline, no third-party latency):
+     A ready-to-enable @font-face scaffold lives in fonts-selfhost.css.
+     1) Drop the .woff2 files listed in assets/fonts/README.md into assets/fonts/
+     2) Import tokens/fonts-selfhost.css from styles.css (add an @import line for it)
+     3) Remove the CDN import below for a fully offline / no-third-party build.
+   The self-host file uses local() first, so installed system copies win too. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
