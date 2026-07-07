@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   description:
     "AI ile satış ekiplerinizi arayıp otomatik puanlayan gizli müşteri platformu.",
   icons: { icon: "/favicon.svg" },
+  // Prevent Google Translate from mutating the DOM (it moves/wraps text nodes,
+  // which breaks React hydration → removeChild/appendChild crashes → blank page).
+  other: { google: "notranslate" },
 };
 
 export default function RootLayout({
@@ -18,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="tr" translate="no" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
