@@ -1,11 +1,12 @@
 // Audit engine — SERVER ONLY. Scores a call transcript against a scenario rubric
-// using Claude with structured (JSON-schema-constrained) output.
-import Anthropic from "@anthropic-ai/sdk";
+// using Google Gemini with structured (JSON-schema-constrained) output.
+//
+// Free tier: gemini-2.0-flash (get a key at https://aistudio.google.com/apikey).
 import type { RubricItem, RubricKey } from "./types";
 import { RUBRIC_KEYS } from "./types";
 import { RUBRIC_LABELS } from "./i18n";
 
-const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-4-8";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
 
 export interface AuditResult {
   overall_score: number; // 0-100
@@ -16,25 +17,23 @@ export interface AuditResult {
   red_flags: string[];
 }
 
-// JSON Schema for structured output. Note: structured outputs don't support
-// numeric min/max, so ranges are enforced via the prompt + clamped in code.
+// Gemini responseSchema (OpenAPI subset — UPPERCASE types, no additionalProperties).
+// Numeric ranges aren't enforceable in the schema, so we clamp in code.
 const AUDIT_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
+  type: "OBJECT",
   properties: {
-    overall_score: { type: "integer" },
+    overall_score: { type: "INTEGER" },
     scores: {
-      type: "object",
-      additionalProperties: false,
+      type: "OBJECT",
       properties: Object.fromEntries(
-        RUBRIC_KEYS.map((k) => [k, { type: "integer" }])
+        RUBRIC_KEYS.map((k) => [k, { type: "INTEGER" }])
       ),
       required: RUBRIC_KEYS,
     },
-    strengths: { type: "string" },
-    weaknesses: { type: "string" },
-    summary: { type: "string" },
-    red_flags: { type: "array", items: { type: "string" } },
+    strengths: { type: "STRING" },
+    weaknesses: { type: "STRING" },
+    summary: { type: "STRING" },
+    red_flags: { type: "ARRAY", items: { type: "STRING" } },
   },
   required: [
     "overall_score",
@@ -44,7 +43,7 @@ const AUDIT_SCHEMA = {
     "summary",
     "red_flags",
   ],
-} as const;
+};
 
 function clamp(n: unknown): number {
   const v = typeof n === "number" ? n : Number(n);
@@ -67,7 +66,7 @@ export interface RunAuditInput {
 
 /**
  * Score a transcript. Returns a validated, clamped AuditResult.
- * Throws if ANTHROPIC_API_KEY is missing or the transcript is empty.
+ * Throws if GEMINI_API_KEY is missing or the transcript is empty.
  */
 export async function runAudit({
   transcript,
@@ -76,20 +75,20 @@ export async function runAudit({
   scenarioGoal,
   mustAsk = [],
 }: RunAuditInput): Promise<AuditResult> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new Error("ANTHROPIC_API_KEY is not set");
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not set");
   }
   if (!transcript?.trim()) {
     throw new Error("Transcript is empty — nothing to audit");
   }
 
-  const client = new Anthropic();
-
   const rubricText =
     rubric.length > 0
       ? rubric.map(rubricLine).join("\n")
       : RUBRIC_KEYS.map(
-          (k) => `- ${k} ("${RUBRIC_LABELS[k]?.tr ?? k}"): ağırlık %${Math.round(100 / RUBRIC_KEYS.length)}`
+          (k) =>
+            `- ${k} ("${RUBRIC_LABELS[k]?.tr ?? k}"): ağırlık %${Math.round(100 / RUBRIC_KEYS.length)}`
         ).join("\n");
 
   const langNote =
@@ -109,7 +108,9 @@ export async function runAudit({
 
   const user = [
     scenarioGoal ? `Senaryo hedefi: ${scenarioGoal}` : "",
-    mustAsk.length ? `Temsilcinin ele alması beklenen konular: ${mustAsk.join(", ")}` : "",
+    mustAsk.length
+      ? `Temsilcinin ele alması beklenen konular: ${mustAsk.join(", ")}`
+      : "",
     "",
     "Değerlendirme rubriği (ağırlıklar):",
     rubricText,
@@ -124,27 +125,49 @@ export async function runAudit({
     .filter(Boolean)
     .join("\n");
 
-  // `output_config` (structured outputs) is transmitted as part of the request
-  // body. It's an extra property on a non-literal object, so it passes the type
-  // check and is still sent to the API even on SDK versions that don't type it.
-  const params = {
-    model: DEFAULT_MODEL,
-    max_tokens: 4096,
-    system,
-    messages: [{ role: "user" as const, content: user }],
-    output_config: {
-      format: { type: "json_schema" as const, schema: AUDIT_SCHEMA },
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
     },
-  };
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: AUDIT_SCHEMA,
+        temperature: 0.3,
+        maxOutputTokens: 2048,
+      },
+    }),
+  });
 
-  const response = await client.messages.create(params);
-
-  const textBlock = response.content.find((b) => b.type === "text");
-  if (!textBlock || textBlock.type !== "text") {
-    throw new Error("Audit model returned no text output");
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Gemini audit failed (${res.status}): ${detail.slice(0, 500)}`);
   }
 
-  const raw = JSON.parse(textBlock.text) as AuditResult;
+  const data = (await res.json()) as {
+    candidates?: Array<{
+      content?: { parts?: Array<{ text?: string }> };
+      finishReason?: string;
+    }>;
+    promptFeedback?: { blockReason?: string };
+  };
+
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    const reason =
+      data?.promptFeedback?.blockReason ||
+      data?.candidates?.[0]?.finishReason ||
+      "no output";
+    throw new Error(`Gemini returned no usable output (${reason})`);
+  }
+
+  const raw = JSON.parse(text) as AuditResult;
 
   const scores = {} as Record<RubricKey, number>;
   for (const k of RUBRIC_KEYS) {

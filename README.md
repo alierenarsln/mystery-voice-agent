@@ -1,19 +1,19 @@
 # Gizli Müşteri Voice Agent (Mystery Shopper Voice Agent)
 
 Bir şirketin kendi satış numaralarını **AI ile arayıp** satış ekibini test eden,
-ardından çağrıyı **Claude ile otomatik puanlayan** gizli müşteri (mystery
+ardından çağrıyı **Gemini ile otomatik puanlayan** gizli müşteri (mystery
 shopper) SaaS MVP'si.
 
 **Stack:** Next.js 14 (App Router) · TypeScript · Tailwind + shadcn/ui ·
-Supabase (Postgres/Auth/Storage) · Vapi (outbound voice) · Anthropic Claude
-(audit) · Vercel.
+Supabase (Postgres/Auth/Storage) · Vapi (outbound voice) · Google Gemini
+(audit) · Coolify.
 
 ```
 Hedef numara ──► Vapi outbound (senaryo değişkenleriyle) ──► satış temsilcisi
                                    │
                         end-of-call-report webhook
                                    │
-          transkript + kayıt + maliyet ──► Supabase ──► Claude audit ──► skor + rubrik
+          transkript + kayıt + maliyet ──► Supabase ──► Gemini audit ──► skor + rubrik
 ```
 
 ---
@@ -42,10 +42,11 @@ katmanı var):
      olarak ayarlayın ve bir **Server URL Secret** girin → `VAPI_WEBHOOK_SECRET`.
 4. **Phone Numbers** → bir numara satın alın / bağlayın → `VAPI_PHONE_NUMBER_ID`.
 
-### c. Anthropic
-1. [console.anthropic.com](https://console.anthropic.com) → API key → `ANTHROPIC_API_KEY`.
-2. Varsayılan model `claude-opus-4-8`. Maliyeti düşürmek isterseniz
-   `.env.local`'de `ANTHROPIC_MODEL=claude-sonnet-5` (veya `claude-haiku-4-5`).
+### c. Google Gemini (ücretsiz)
+1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → *Create API key*
+   → `GEMINI_API_KEY`.
+2. Varsayılan model `gemini-2.0-flash` (ücretsiz katman, ~15 istek/dk — bu proje
+   için fazlasıyla yeter). `GEMINI_MODEL` ile değiştirilebilir.
 
 ### d. CRON_SECRET
 Rastgele bir değer üretin (cron route'unu korur):
@@ -71,8 +72,8 @@ cp .env.example .env.local
 | `VAPI_ASSISTANT_ID` | Hazır geldi |
 | `VAPI_PHONE_NUMBER_ID` | Vapi telefon numarası ID'si |
 | `VAPI_WEBHOOK_SECRET` | Webhook doğrulama secret'ı (opsiyonel ama önerilir) |
-| `ANTHROPIC_API_KEY` | Anthropic anahtarı |
-| `ANTHROPIC_MODEL` | Varsayılan `claude-opus-4-8` |
+| `GEMINI_API_KEY` | Google Gemini anahtarı (ücretsiz) |
+| `GEMINI_MODEL` | Varsayılan `gemini-2.0-flash` |
 | `CRON_SECRET` | Rastgele değer |
 | `NEXT_PUBLIC_SITE_URL` | Local: `http://localhost:3000`, prod: Vercel URL'iniz |
 
@@ -199,7 +200,7 @@ Uygulama kaynağı → *Scheduled Tasks* → *Add*:
 3. Çağrı bitince Vapi `end-of-call-report` webhook'unu gönderir →
    `/api/vapi/webhook` transkript/kayıt/maliyet/süreyi `calls`'a yazar, kaydı
    `recordings` bucket'ına arşivler ve audit'i tetikler.
-4. Audit motoru transkripti rubriğe göre Claude ile puanlar → `audits` satırı.
+4. Audit motoru transkripti rubriğe göre Gemini ile puanlar → `audits` satırı.
 5. Dashboard: KPI'lar, skor trendi, son aramalar; **çağrı detayında** ses
    oynatıcı + renkli transkript + rubrik barları + kırmızı bayraklar.
 
@@ -226,7 +227,7 @@ vercel.json                günlük cron
 
 ## Güvenlik Notları
 - RLS her tabloda açık; izolasyon `org_id` bazlı (`current_org_id()` fonksiyonu).
-- `SUPABASE_SERVICE_KEY`, `VAPI_API_KEY`, `ANTHROPIC_API_KEY` **yalnızca**
+- `SUPABASE_SERVICE_KEY`, `VAPI_API_KEY`, `GEMINI_API_KEY` **yalnızca**
   sunucu tarafı (`/api/*`, `lib/*` server) kodunda kullanılır.
 - `recordings` bucket'ı private; kullanıcılar sadece kendi org path'lerini okur.
 - Webhook `x-vapi-secret` ile doğrulanır; cron `CRON_SECRET` ile korunur.
