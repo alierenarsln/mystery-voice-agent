@@ -73,6 +73,7 @@ Active by default via Google Fonts CDN. A ready-to-enable **self-host** scaffold
 
 ## UI kits
 - **`ui_kits/dashboard/`** — the full Mystery Voice web dashboard: Overview, Numbers/Targets, Scenarios, Call Detail, Scheduling. Interactive click-through with TR/EN + light/dark toggles. See its `README.md`.
+- **`ui_kits/marketing/`** — the marketing / landing site (static): sticky nav, asymmetric hero with animated waveform + 0→92 score counter, logo marquee, how-it-works, alternating feature blocks, metrics band, security row, FAQ accordion, closing CTA, mega footer. Single blue accent, navy dark bands, Inter/Inter Tight/JetBrains Mono; scroll-reveal + counters with full `prefers-reduced-motion` fallbacks.
 
 ## Templates
 `templates/<slug>/` — reusable DC starting points consuming projects can copy. `Dashboard` is the full interactive app (nav + all 5 screens + state switch); `Overview`, `Targets`, `Scenarios`, `CallDetail`, `Schedule` are per-screen shells to derive new screens from. All share `templates/dashboard/DashboardApp.jsx` (auto-assembled from the UI kit) and load the DS via each folder's `ds-base.js`.

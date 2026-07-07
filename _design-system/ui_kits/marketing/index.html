@@ -1,0 +1,538 @@
+<!-- @dsCard group="Marketing" viewport="1280x900" name="Landing Page" subtitle="Mystery Voice marketing site — hero, how-it-works, features, FAQ" -->
+<!-- @startingPoint section="Marketing" subtitle="Full marketing landing page" viewport="1280x900" -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mystery Voice — AI Gizli Müşteri ile Satış Denetimi</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo/favicon-32.svg" />
+<link rel="stylesheet" href="../../styles.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .measure { max-width: 720px; }
+
+  /* Type roles */
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--primary); }
+  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; color: var(--foreground); }
+  .display em { font-style: italic; color: var(--primary); font-weight: 700; }
+  .h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; color: var(--foreground); }
+  .lead { font-size: 17px; line-height: 1.6; color: var(--muted-foreground); }
+  .mono-num { font-family: var(--font-mono); font-weight: 600; letter-spacing: -0.02em; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: background var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast), transform var(--dur-fast); white-space: nowrap; }
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-xs); }
+  .btn-primary:hover { background: var(--blue-700); box-shadow: var(--shadow-sm); }
+  .btn-ghost { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--muted); }
+  .btn-sm { height: 38px; padding: 0 16px; font-size: 14px; }
+
+  /* Pills */
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: var(--accent); color: var(--accent-foreground); font-size: 13px; font-weight: 500; border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Nav */
+  header.nav { position: sticky; top: 0; z-index: 100; transition: background var(--dur-base), box-shadow var(--dur-base), border-color var(--dur-base); border-bottom: 1px solid transparent; }
+  header.nav.scrolled { background: color-mix(in srgb, var(--background) 88%, transparent); backdrop-filter: saturate(180%) blur(12px); border-bottom-color: var(--border); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: var(--topbar-height); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .brand .tile { width: 30px; height: 30px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; flex: none; }
+  .nav-menu { display: flex; align-items: center; gap: 28px; }
+  .nav-menu a { font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color var(--dur-fast); }
+  .nav-menu a:hover { color: var(--foreground); }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .nav-right .login { font-size: 14px; font-weight: 600; color: var(--foreground); }
+  .nav-toggle { display: none; background: none; border: none; color: var(--foreground); cursor: pointer; }
+
+  /* Section rhythm */
+  section { padding: clamp(64px, 9vw, 96px) 0; }
+  .sec-head { display: flex; flex-direction: column; gap: 14px; max-width: 680px; }
+  .sec-head.center { margin: 0 auto; text-align: center; align-items: center; }
+
+  /* Hero */
+  .hero { padding-top: clamp(56px, 8vw, 88px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  .hero-copy { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .hero .display { font-size: clamp(38px, 5.2vw, 62px); }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .trust { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted-foreground); }
+  .trust span { display: inline-flex; align-items: center; gap: 6px; }
+  .trust svg { color: var(--success); }
+
+  /* Hero audit card */
+  .audit-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: rgba(11,30,63,0.10) 12px 12px 40px 0px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+  .audit-top { display: flex; align-items: center; justify-content: space-between; }
+  .audit-meta { display: flex; align-items: center; gap: 10px; }
+  .audit-meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 18%, transparent); }
+  .audit-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--score-high-text); background: var(--green-50); padding: 4px 10px; border-radius: var(--radius-full); }
+  .score-row { display: flex; align-items: center; gap: 20px; }
+  .score-ring { position: relative; width: 96px; height: 96px; flex: none; }
+  .score-ring .val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 600; font-size: 26px; color: var(--foreground); }
+  .crit { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .crit-row { display: flex; flex-direction: column; gap: 4px; }
+  .crit-row .t { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
+  .crit-row .t b { font-family: var(--font-mono); color: var(--foreground); font-weight: 600; }
+  .bar { height: 6px; border-radius: var(--radius-full); background: var(--muted); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: var(--radius-full); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 40px; padding: 10px 12px; background: var(--surface-page); border-radius: var(--radius-md); }
+  .wave i { flex: 1; background: var(--primary); border-radius: 2px; height: 30%; transform-origin: center; }
+
+  /* Marquee */
+  .marquee-sec { padding: 40px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface-page); }
+  .marquee-label { text-align: center; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); font-family: var(--font-mono); margin-bottom: 22px; }
+  .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .marquee + .marquee { margin-top: 14px; }
+  .marquee-track { display: flex; gap: 56px; width: max-content; animation: mv-marquee 26s linear infinite; }
+  .marquee.rev .marquee-track { animation-direction: reverse; animation-duration: 32s; }
+  .marquee-track span { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--gray-400); letter-spacing: -0.01em; white-space: nowrap; }
+  @keyframes mv-marquee { to { transform: translateX(-50%); } }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .step { display: flex; flex-direction: column; gap: 12px; padding: 26px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card); }
+  .step .num { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--primary); }
+  .step .ico { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-foreground); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .step h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .step p { font-size: 14px; line-height: 1.55; color: var(--muted-foreground); }
+
+  /* Feature blocks */
+  .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .feature + .feature { margin-top: clamp(56px, 8vw, 88px); }
+  .feature.rev .feature-media { order: -1; }
+  .feature-copy { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; max-width: 520px; }
+  .feature-copy h3 { font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .feature-copy p { font-size: 15.5px; line-height: 1.6; color: var(--muted-foreground); }
+  .feature-media { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: rgba(11,30,63,0.10) 12px 12px 40px 0px; padding: 22px; min-height: 260px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* mini transcript */
+  .tx { display: flex; flex-direction: column; gap: 8px; }
+  .tx-line { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; }
+  .tx-line .ts { font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); padding-top: 2px; }
+  .tx-line .bub { font-size: 13px; line-height: 1.45; padding: 8px 10px; border-radius: var(--radius-md); }
+  .tx-agent .bub { background: var(--accent); color: var(--accent-foreground); }
+  .tx-shop .bub { background: var(--muted); color: var(--foreground); }
+  .tx-flag .bub { background: var(--hl-flag); color: var(--foreground); }
+
+  /* Metrics band */
+  .metrics { background: var(--navy-900); color: #fff; }
+  .metrics .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .metric { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px; }
+  .metric .n { font-family: var(--font-mono); font-weight: 600; font-size: clamp(34px, 4vw, 46px); letter-spacing: -0.03em; color: #fff; }
+  .metric .l { font-size: 14px; color: #A9BAD6; }
+  .metrics .sec-head .h2 { color: #fff; }
+  .metrics .lead { color: #A9BAD6; }
+
+  /* Security */
+  .sec-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 44px; }
+  .sbadge { display: flex; align-items: center; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card); }
+  .sbadge .ico { width: 38px; height: 38px; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-foreground); display: flex; align-items: center; justify-content: center; flex: none; }
+  .sbadge span { font-size: 14px; font-weight: 500; line-height: 1.35; }
+
+  /* FAQ */
+  .faq { max-width: 780px; margin: 40px auto 0; border-top: 1px solid var(--border); }
+  .qa { border-bottom: 1px solid var(--border); }
+  .qa button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 4px; background: none; border: none; cursor: pointer; text-align: left; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: var(--foreground); }
+  .qa button .chev { transition: transform var(--dur-base) var(--ease-standard); color: var(--muted-foreground); flex: none; }
+  .qa[aria-expanded="true"] button .chev { transform: rotate(180deg); }
+  .qa .ans { max-height: 0; overflow: hidden; transition: max-height var(--dur-base) var(--ease-standard); }
+  .qa .ans p { padding: 0 4px 20px; font-size: 15px; line-height: 1.6; color: var(--muted-foreground); }
+
+  /* Closing CTA */
+  .cta-band { background: var(--navy-900); color: #fff; text-align: center; }
+  .cta-band .h2 { color: #fff; max-width: 640px; margin: 0 auto 22px; }
+  .cta-band .lead { color: #A9BAD6; max-width: 560px; margin: 0 auto 28px; }
+
+  /* Footer */
+  footer.foot { background: var(--surface-page); border-top: 1px solid var(--border); padding: 56px 0 32px; }
+  .foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
+  .foot-brand { display: flex; flex-direction: column; gap: 12px; max-width: 260px; }
+  .foot-brand p { font-size: 13px; color: var(--muted-foreground); line-height: 1.5; }
+  .foot-col h4 { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .foot-col a { display: block; font-size: 13px; color: var(--muted-foreground); padding: 5px 0; transition: color var(--dur-fast); }
+  .foot-col a:hover { color: var(--primary); }
+  .foot-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
+  .foot-social { display: flex; gap: 10px; }
+  .foot-social a { width: 34px; height: 34px; border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); }
+  .foot-social a:hover { color: var(--primary); border-color: var(--primary); }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: 0.06s; } .reveal.d2 { transition-delay: 0.12s; } .reveal.d3 { transition-delay: 0.18s; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .feature, .metrics .grid, .foot-grid { grid-template-columns: 1fr; gap: 32px; }
+    .steps, .sec-badges { grid-template-columns: 1fr 1fr; }
+    .feature.rev .feature-media { order: 0; }
+    .nav-menu { display: none; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .steps, .sec-badges, .metrics .grid, .foot-grid { grid-template-columns: 1fr; }
+    .hero-cta { width: 100%; } .hero-cta .btn { flex: 1; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .marquee-track { animation: none; }
+    .wave i { animation: none !important; height: 45% !important; }
+  }
+</style>
+</head>
+<body>
+<template id="__bundler_thumbnail" data-bg-color="#0B1E3F">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0B1E3F"/>
+    <rect x="468" y="286" width="120" height="120" rx="28" fill="#2563EB"/>
+    <g transform="translate(486 304) scale(3.5)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 8v8"/><path d="M6.5 4v16"/><path d="M10 7v10"/><path d="M12.5 12.5l3 3 6.5-8"/>
+    </g>
+    <text x="600" y="470" text-anchor="middle" font-family="Inter Tight, Inter, sans-serif" font-size="56" font-weight="700" fill="#ffffff">Mystery<tspan fill="#3B82F6">Voice</tspan></text>
+  </svg>
+</template>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v8"/><path d="M6.5 4v16"/><path d="M10 7v10"/><path d="M12.5 12.5l3 3 6.5-8"/></svg></span>
+      <span>Mystery<span style="color:var(--primary)">Voice</span></span>
+    </a>
+    <nav class="nav-menu">
+      <a href="#nasil">Ürün</a>
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#metrics">Fiyatlandırma</a>
+      <a href="#faq">SSS</a>
+    </nav>
+    <div class="nav-right">
+      <a class="login" href="#">Giriş</a>
+      <a class="btn btn-primary btn-sm" href="#cta">Demo İste</a>
+    </div>
+  </div>
+</header>
+
+<div id="top"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow reveal">AI Gizli Müşteri</span>
+      <h1 class="display reveal d1">Satış ekibinizi <em>gerçek</em> aramalarla test edin</h1>
+      <p class="lead reveal d2" style="max-width:520px">Mystery Voice, otomatik AI gizli müşteri aramalarıyla ekibinizi sahada test eder; her çağrıyı transkript ve ses kaydı üzerinden puanlar, müdürünüze rapor ve koçluk çıkarır.</p>
+      <div class="hero-cta reveal d2">
+        <a class="btn btn-primary" href="#cta">Demo İste</a>
+        <a class="btn btn-ghost" href="#nasil">Nasıl çalışır?</a>
+      </div>
+      <div class="trust reveal d3">
+        <span><i data-lucide="shield-check"></i> KVKK uyumlu</span>
+        <span><i data-lucide="lock"></i> Kayıtlı & şifreli</span>
+        <span><i data-lucide="layers"></i> Çok markalı</span>
+      </div>
+    </div>
+
+    <div class="reveal d2">
+      <div class="audit-card">
+        <div class="audit-top">
+          <div class="audit-meta"><span class="dot"></span><span class="mono-num" style="font-size:13px;color:var(--muted-foreground)">#CALL-20481</span></div>
+          <span class="audit-badge"><i data-lucide="circle-check" style="width:13px;height:13px"></i> Geçti</span>
+        </div>
+        <div class="score-row">
+          <div class="score-ring">
+            <svg width="96" height="96" style="transform:rotate(-90deg)">
+              <circle cx="48" cy="48" r="42" fill="none" stroke="var(--muted)" stroke-width="9"/>
+              <circle id="heroArc" cx="48" cy="48" r="42" fill="none" stroke="var(--score-high)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset 1.4s var(--ease-out)"/>
+            </svg>
+            <span class="val" id="heroScore">0</span>
+          </div>
+          <div class="crit">
+            <div class="crit-row"><div class="t">Karşılama <b>95</b></div><div class="bar"><i style="width:95%;background:var(--score-high)"></i></div></div>
+            <div class="crit-row"><div class="t">İhtiyaç analizi <b>84</b></div><div class="bar"><i style="width:84%;background:var(--score-high)"></i></div></div>
+            <div class="crit-row"><div class="t">İtiraz karşılama <b>78</b></div><div class="bar"><i style="width:78%;background:var(--score-mid)"></i></div></div>
+          </div>
+        </div>
+        <div class="wave" id="heroWave" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO MARQUEE -->
+<div class="marquee-sec">
+  <div class="wrap">
+    <div class="marquee-label">Kalite ekiplerinin güvendiği platform</div>
+    <div class="marquee"><div class="marquee-track" id="mq1"></div></div>
+    <div class="marquee rev"><div class="marquee-track" id="mq2"></div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="nasil">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Nasıl çalışır</span>
+      <h2 class="h2">Üç adımda satış kalitesi denetimi</h2>
+      <p class="lead">Kurulum yok, script yok. Numaraları ekleyin; gerisini Mystery Voice yürütür.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="ico"><i data-lucide="phone-call"></i></div>
+        <span class="num">01</span>
+        <h3>AI arar & test eder</h3>
+        <p>Gerçekçi senaryolarla ekibinizi arar, gizli müşteri gibi konuşur — TR ve EN dahil.</p>
+      </div>
+      <div class="step reveal d1">
+        <div class="ico"><i data-lucide="gauge"></i></div>
+        <span class="num">02</span>
+        <h3>Otomatik puanlanır</h3>
+        <p>Her çağrı transkript ve ses kaydıyla, ağırlıklı rubric üzerinden puanlanır.</p>
+      </div>
+      <div class="step reveal d2">
+        <div class="ico"><i data-lucide="file-text"></i></div>
+        <span class="num">03</span>
+        <h3>Rapor & koçluk</h3>
+        <p>Müdür; skor, red flag'ler ve somut koçluk önerileriyle net bir rapor alır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE BLOCKS -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-copy reveal">
+        <span class="eyebrow">Senaryolar</span>
+        <h3>Gerçekçi gizli müşteri senaryoları</h3>
+        <p>Karşılamadan itiraz yönetimine, ihtiyaç analizinden kapanışa kadar ekibinizi gerçek satış anlarında test edin. Dilediğiniz senaryoyu dakikalar içinde kurun.</p>
+        <div class="pill-row">
+          <span class="pill">TR / EN</span><span class="pill">İtiraz yönetimi</span><span class="pill">Karşılama</span><span class="pill">Kapanış</span>
+        </div>
+      </div>
+      <div class="feature-media reveal d1">
+        <div class="audit-top"><span class="mono-num" style="font-size:12px;color:var(--muted-foreground)">Senaryo · İtiraz karşılama</span><span class="pill" style="padding:3px 9px;font-size:11px">Aktif</span></div>
+        <div class="tx">
+          <div class="tx-line tx-shop"><span class="ts">00:31</span><span class="bub">Rakibiniz daha ucuz teklif verdi, neden sizi seçelim?</span></div>
+          <div class="tx-line tx-flag"><span class="ts">00:45</span><span class="bub">"O konuda net bir bilgim yok, sonra dönerim." — red flag</span></div>
+          <div class="tx-line tx-agent"><span class="ts">01:28</span><span class="bub">Değer odaklı doğru yanıt: ROI ve destek farkı vurgulandı.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature rev">
+      <div class="feature-copy reveal">
+        <span class="eyebrow">Puanlama & Audit</span>
+        <h3>Otomatik puanlama & denetim</h3>
+        <p>Her arama ağırlıklı kriter rubric'i üzerinden puanlanır; kritik ihlaller "red flag" olarak işaretlenir. Skorlar tutarlı, tekrarlanabilir ve denetlenebilir.</p>
+        <div class="pill-row">
+          <span class="pill">6 kriter rubric</span><span class="pill">Red flag'ler</span><span class="pill">Ağırlıklı skor</span>
+        </div>
+      </div>
+      <div class="feature-media reveal d1">
+        <div class="audit-top"><span class="mono-num" style="font-size:12px;color:var(--muted-foreground)">Kriter puanları</span><span class="mono-num" style="font-size:20px;color:var(--foreground)">82<span style="font-size:12px;color:var(--muted-foreground)"> / 100</span></span></div>
+        <div class="crit" style="gap:12px">
+          <div class="crit-row"><div class="t">Kimlik & açılış <b>95</b></div><div class="bar"><i style="width:95%;background:var(--score-high)"></i></div></div>
+          <div class="crit-row"><div class="t">İhtiyaç analizi <b>78</b></div><div class="bar"><i style="width:78%;background:var(--score-mid)"></i></div></div>
+          <div class="crit-row"><div class="t">İtiraz karşılama <b>42</b></div><div class="bar"><i style="width:42%;background:var(--score-low)"></i></div></div>
+          <div class="crit-row"><div class="t">Kapanış & takip <b>81</b></div><div class="bar"><i style="width:81%;background:var(--score-high)"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-copy reveal">
+        <span class="eyebrow">Zamanlama</span>
+        <h3>Zamanlama & çok markalı denetim</h3>
+        <p>Ayda 2-3 rastgele arama planlayın; birden fazla marka ve ekibi tek panelden yönetin. Dönüşümlü caller ID ile aramalar doğal ve öngörülemez kalır.</p>
+        <div class="pill-row">
+          <span class="pill">Ayda 2-3 arama</span><span class="pill">Rastgele zamanlama</span><span class="pill">Çoklu marka</span>
+        </div>
+      </div>
+      <div class="feature-media reveal d1">
+        <div class="audit-top"><span class="mono-num" style="font-size:12px;color:var(--muted-foreground)">Bu hafta</span><span class="pill" style="padding:3px 9px;font-size:11px">5 planlı</span></div>
+        <div class="crit" style="gap:10px">
+          <div class="tx-line" style="grid-template-columns:52px 1fr;align-items:center"><span class="mono-num" style="font-size:12px;color:var(--primary)">Pzt 09:00</span><span style="font-size:13px">Karşılama testi · 12 hedef</span></div>
+          <div class="tx-line" style="grid-template-columns:52px 1fr;align-items:center"><span class="mono-num" style="font-size:12px;color:var(--primary)">Çar 14:30</span><span style="font-size:13px">İtiraz karşılama · 9 hedef</span></div>
+          <div class="tx-line" style="grid-template-columns:52px 1fr;align-items:center"><span class="mono-num" style="font-size:12px;color:var(--primary)">Cum 11:00</span><span style="font-size:13px">Uyum & mevzuat · 20 hedef</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS BAND -->
+<section class="metrics" id="metrics">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin-bottom:44px">
+      <span class="eyebrow">Rakamlarla</span>
+      <h2 class="h2">Denetime hazır, ilk günden</h2>
+    </div>
+    <div class="grid">
+      <div class="metric reveal"><span class="n" data-count="6">0</span><span class="l">Ağırlıklı puanlama kriteri</span></div>
+      <div class="metric reveal d1"><span class="n">TR + EN</span><span class="l">Desteklenen arama dilleri</span></div>
+      <div class="metric reveal d2"><span class="n">2–3<span style="font-size:22px"> /ay</span></span><span class="l">Hedef başına rastgele arama</span></div>
+      <div class="metric reveal d3"><span class="n" data-count="100" data-suffix="%">0</span><span class="l">Aramaların kayıt oranı</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="guvenlik">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Güvenlik & Uyum</span>
+      <h2 class="h2">Denetim verisi, denetime yakışır güvenlikte</h2>
+    </div>
+    <div class="sec-badges">
+      <div class="sbadge reveal"><span class="ico"><i data-lucide="shield-check"></i></span><span>KVKK & GDPR uyumlu</span></div>
+      <div class="sbadge reveal d1"><span class="ico"><i data-lucide="lock"></i></span><span>Şifreli ses kaydı & saklama</span></div>
+      <div class="sbadge reveal d2"><span class="ico"><i data-lucide="phone"></i></span><span>Dönüşümlü caller ID</span></div>
+      <div class="sbadge reveal d3"><span class="ico"><i data-lucide="users"></i></span><span>Rol bazlı erişim kontrolü</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--surface-page)">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">SSS</span>
+      <h2 class="h2">Sık sorulan sorular</h2>
+    </div>
+    <div class="faq" id="faqList">
+      <div class="qa" aria-expanded="false"><button>Aramalar gerçek mi, ekip fark eder mi?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Aramalar gerçek telefon görüşmeleridir; AI doğal bir gizli müşteri gibi konuşur. Dönüşümlü caller ID ve rastgele zamanlama sayesinde görüşmeler öngörülemez kalır.</p></div></div>
+      <div class="qa" aria-expanded="false"><button>Ekip önceden haberdar mı?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Bu sizin tercihinize bağlı. Çoğu ekip, gerçek performansı ölçmek için habersiz "gizli müşteri" modunu kullanır; şeffaf denetim için bilgilendirilmiş mod da mevcuttur.</p></div></div>
+      <div class="qa" aria-expanded="false"><button>Hangi diller destekleniyor?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Türkçe ve İngilizce tam destekle sunulur; senaryolar her iki dilde de kurulabilir ve puanlanabilir.</p></div></div>
+      <div class="qa" aria-expanded="false"><button>Veriler nasıl saklanıyor?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Tüm ses kayıtları ve transkriptler şifreli olarak saklanır, KVKK ve GDPR gerekliliklerine uygun işlenir. Erişim rol bazlıdır.</p></div></div>
+      <div class="qa" aria-expanded="false"><button>Puanlama nasıl çalışıyor?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Her senaryo ağırlıklı kriterlerden oluşan bir rubric içerir. AI, transkript ve ses üzerinden her kriteri puanlar; kritik ihlaller red flag olarak işaretlenir ve genel skora yansır.</p></div></div>
+      <div class="qa" aria-expanded="false"><button>Ayda kaç arama yapılıyor?<i data-lucide="chevron-down" class="chev"></i></button><div class="ans"><p>Hedef başına ayda tipik olarak 2-3 rastgele arama planlanır; planı ekip büyüklüğünüze ve denetim sıklığınıza göre ayarlayabilirsiniz.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING CTA -->
+<section class="cta-band" id="cta">
+  <div class="wrap reveal">
+    <h2 class="h2">Ekibinizin gerçek performansını görün</h2>
+    <p class="lead">15 dakikalık bir demo ile Mystery Voice'un aramaları nasıl puanladığını canlı izleyin.</p>
+    <a class="btn btn-primary" href="#" style="height:48px;padding:0 26px;font-size:16px">Demo İste</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v8"/><path d="M6.5 4v16"/><path d="M10 7v10"/><path d="M12.5 12.5l3 3 6.5-8"/></svg></span>
+          <span>Mystery<span style="color:var(--primary)">Voice</span></span>
+        </a>
+        <p>AI gizli müşteri aramalarıyla satış ekibinizi test eden ve puanlayan denetim platformu.</p>
+      </div>
+      <div class="foot-col"><h4>Ürün</h4><a href="#nasil">Özellikler</a><a href="#nasil">Senaryolar</a><a href="#metrics">Puanlama</a><a href="#metrics">Fiyatlandırma</a></div>
+      <div class="foot-col"><h4>Şirket</h4><a href="#">Hakkımızda</a><a href="#">Kariyer</a><a href="#">İletişim</a></div>
+      <div class="foot-col"><h4>Yasal</h4><a href="#">KVKK</a><a href="#">Gizlilik</a><a href="#">Kullanım Şartları</a></div>
+      <div class="foot-col"><h4>Kaynaklar</h4><a href="#">Blog</a><a href="#">Dokümanlar</a><a href="#faq">SSS</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Mystery Voice. Tüm hakları saklıdır.</span>
+      <div class="foot-social">
+        <a href="#" aria-label="LinkedIn"><i data-lucide="share-2"></i></a>
+        <a href="#" aria-label="X"><i data-lucide="send"></i></a>
+        <a href="#" aria-label="E-posta"><i data-lucide="mail"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Icons
+  if (window.lucide) lucide.createIcons();
+
+  // Nav scrolled state
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 12);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Logo marquee content (placeholder wordmarks)
+  const brands = ['scktr', 'globalctn', 'getctn', 'itrdubai', 'verimore'];
+  const fill = (el) => { const items = [...brands, ...brands, ...brands, ...brands]; el.innerHTML = items.map(b => `<span>${b}</span>`).join(''); };
+  fill(document.getElementById('mq1')); fill(document.getElementById('mq2'));
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Hero waveform bars
+  const wave = document.getElementById('heroWave');
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const bar = document.createElement('i');
+    const base = 30 + Math.sin(i / 2.4) * 22 + Math.random() * 18;
+    bar.style.height = Math.max(12, Math.min(96, base)) + '%';
+    if (!reduce) {
+      bar.style.animation = `mvWaveBar 1.1s ease-in-out ${(i * 0.045).toFixed(2)}s infinite alternate`;
+    }
+    wave.appendChild(bar);
+  }
+  const style = document.createElement('style');
+  style.textContent = '@keyframes mvWaveBar { from { transform: scaleY(0.4); } to { transform: scaleY(1.15); } }';
+  document.head.appendChild(style);
+
+  // --- Score counter + ring (hero) ---
+  const heroScore = document.getElementById('heroScore');
+  const heroArc = document.getElementById('heroArc');
+  const target = 92, C = 263.9;
+  let scoreRan = false;
+  const runScore = () => {
+    if (scoreRan) return; scoreRan = true;
+    heroArc.style.strokeDashoffset = C * (1 - target / 100);
+    if (reduce) { heroScore.textContent = target; return; }
+    const t0 = Date.now(), dur = 1400;
+    const id = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / dur); const e = 1 - Math.pow(1 - p, 3); heroScore.textContent = Math.round(e * target); if (p >= 1) clearInterval(id); }, 32);
+  };
+
+  // --- Metric counters ---
+  const runMetric = (el) => {
+    if (el.dataset.ran) return; el.dataset.ran = '1';
+    const goal = parseFloat(el.dataset.count), suffix = el.dataset.suffix || '';
+    if (reduce) { el.textContent = goal + suffix; return; }
+    const t0 = Date.now(), dur = 1200;
+    const id = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / dur); const val = Math.round((1 - Math.pow(1 - p, 3)) * goal); el.textContent = val + suffix; if (p >= 1) clearInterval(id); }, 32);
+  };
+
+  // --- Reveal + counter triggers (scroll/load driven — robust in bundled/offline files) ---
+  const auditCard = document.querySelector('.audit-card');
+  const metricEls = [...document.querySelectorAll('[data-count]')];
+  const inView = (el, ratio) => { const r = el.getBoundingClientRect(); const vh = window.innerHeight || document.documentElement.clientHeight || 800; return r.top < vh * (1 - (ratio || 0.06)) && r.bottom > 0; };
+  const tick = () => {
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => { if (inView(el, 0.05)) el.classList.add('in'); });
+    if (auditCard && inView(auditCard, 0.2)) runScore();
+    metricEls.forEach(el => { if (inView(el, 0.2)) runMetric(el); });
+  };
+  tick();
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick, { passive: true });
+  window.addEventListener('load', () => { tick(); setTimeout(tick, 200); });
+  // Safety net for environments where the page mounts after scripts run (bundled splash unpack)
+  [150, 400, 900].forEach(ms => setTimeout(tick, ms));
+
+  // FAQ accordion
+  document.querySelectorAll('.qa').forEach(qa => {
+    const btn = qa.querySelector('button'), ans = qa.querySelector('.ans');
+    btn.addEventListener('click', () => {
+      const open = qa.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.qa').forEach(o => { o.setAttribute('aria-expanded', 'false'); o.querySelector('.ans').style.maxHeight = null; });
+      if (!open) { qa.setAttribute('aria-expanded', 'true'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+    });
+  });
+</script>
+</body>
+</html>
