@@ -1,11 +1,11 @@
 # Gizli Müşteri Voice Agent (Mystery Shopper Voice Agent)
 
 Bir şirketin kendi satış numaralarını **AI ile arayıp** satış ekibini test eden,
-ardından çağrıyı **Gemini ile otomatik puanlayan** gizli müşteri (mystery
+ardından çağrıyı **OpenRouter (Gemini) ile otomatik puanlayan** gizli müşteri (mystery
 shopper) SaaS MVP'si.
 
 **Stack:** Next.js 14 (App Router) · TypeScript · Tailwind + shadcn/ui ·
-Supabase (Postgres/Auth/Storage) · Vapi (outbound voice) · Google Gemini
+Supabase (Postgres/Auth/Storage) · Vapi (outbound voice) · OpenRouter/Gemini
 (audit) · Coolify.
 
 ```
@@ -13,7 +13,7 @@ Hedef numara ──► Vapi outbound (senaryo değişkenleriyle) ──► satı
                                    │
                         end-of-call-report webhook
                                    │
-          transkript + kayıt + maliyet ──► Supabase ──► Gemini audit ──► skor + rubrik
+          transkript + kayıt + maliyet ──► Supabase ──► OpenRouter audit ──► skor + rubrik
 ```
 
 ---
@@ -42,11 +42,14 @@ katmanı var):
      olarak ayarlayın ve bir **Server URL Secret** girin → `VAPI_WEBHOOK_SECRET`.
 4. **Phone Numbers** → bir numara satın alın / bağlayın → `VAPI_PHONE_NUMBER_ID`.
 
-### c. Google Gemini (ücretsiz)
-1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → *Create API key*
-   → `GEMINI_API_KEY`.
-2. Varsayılan model `gemini-2.0-flash` (ücretsiz katman, ~15 istek/dk — bu proje
-   için fazlasıyla yeter). `GEMINI_MODEL` ile değiştirilebilir.
+### c. OpenRouter (audit motoru)
+1. [openrouter.ai/keys](https://openrouter.ai/keys) → key oluştur → `OPENROUTER_API_KEY`.
+2. Birkaç $ kredi yükle (audit başına ~$0.002 → $10 ≈ 5000 audit).
+3. Varsayılan model `google/gemini-2.5-flash` (ucuz, güvenilir, Türkçe iyi,
+   JSON çıktı). `OPENROUTER_MODEL` ile değiştirilebilir
+   (`google/gemini-2.5-flash-lite`, `openai/gpt-4o-mini`, `deepseek/deepseek-chat`…).
+   > Not: OpenRouter'ın `:free` modelleri sık sık rate-limit (429) verir —
+   > güvenilir pipeline için ucuz paralı bir model kullanın.
 
 ### d. CRON_SECRET
 Rastgele bir değer üretin (cron route'unu korur):
@@ -72,8 +75,8 @@ cp .env.example .env.local
 | `VAPI_ASSISTANT_ID` | Hazır geldi |
 | `VAPI_PHONE_NUMBER_ID` | Vapi telefon numarası ID'si |
 | `VAPI_WEBHOOK_SECRET` | Webhook doğrulama secret'ı (opsiyonel ama önerilir) |
-| `GEMINI_API_KEY` | Google Gemini anahtarı (ücretsiz) |
-| `GEMINI_MODEL` | Varsayılan `gemini-2.0-flash` |
+| `OPENROUTER_API_KEY` | OpenRouter anahtarı |
+| `OPENROUTER_MODEL` | Varsayılan `google/gemini-2.5-flash` |
 | `CRON_SECRET` | Rastgele değer |
 | `NEXT_PUBLIC_SITE_URL` | Local: `http://localhost:3000`, prod: Vercel URL'iniz |
 
@@ -200,7 +203,7 @@ Uygulama kaynağı → *Scheduled Tasks* → *Add*:
 3. Çağrı bitince Vapi `end-of-call-report` webhook'unu gönderir →
    `/api/vapi/webhook` transkript/kayıt/maliyet/süreyi `calls`'a yazar, kaydı
    `recordings` bucket'ına arşivler ve audit'i tetikler.
-4. Audit motoru transkripti rubriğe göre Gemini ile puanlar → `audits` satırı.
+4. Audit motoru transkripti rubriğe göre OpenRouter (Gemini) ile puanlar → `audits` satırı.
 5. Dashboard: KPI'lar, skor trendi, son aramalar; **çağrı detayında** ses
    oynatıcı + renkli transkript + rubrik barları + kırmızı bayraklar.
 
@@ -227,7 +230,7 @@ vercel.json                günlük cron
 
 ## Güvenlik Notları
 - RLS her tabloda açık; izolasyon `org_id` bazlı (`current_org_id()` fonksiyonu).
-- `SUPABASE_SERVICE_KEY`, `VAPI_API_KEY`, `GEMINI_API_KEY` **yalnızca**
+- `SUPABASE_SERVICE_KEY`, `VAPI_API_KEY`, `OPENROUTER_API_KEY` **yalnızca**
   sunucu tarafı (`/api/*`, `lib/*` server) kodunda kullanılır.
 - `recordings` bucket'ı private; kullanıcılar sadece kendi org path'lerini okur.
 - Webhook `x-vapi-secret` ile doğrulanır; cron `CRON_SECRET` ile korunur.
