@@ -58,14 +58,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Degrade gracefully instead of throwing: if a component ever renders outside
+// the provider (route-group boundaries, prefetch, standalone bundling), fall
+// back to sane defaults rather than crashing the whole page.
+const THEME_FALLBACK: ThemeCtx = { theme: "light", toggleTheme: () => {} };
+const LANG_FALLBACK: LangCtx = { lang: "tr", setLang: () => {} };
+
 export function useTheme() {
-  const ctx = React.useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within AppProviders");
-  return ctx;
+  return React.useContext(ThemeContext) ?? THEME_FALLBACK;
 }
 
 export function useLang() {
-  const ctx = React.useContext(LangContext);
-  if (!ctx) throw new Error("useLang must be used within AppProviders");
-  return ctx;
+  return React.useContext(LangContext) ?? LANG_FALLBACK;
 }
