@@ -2,61 +2,297 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   Mystery Voice — self-hosted webfonts (no Google Fonts CDN).
+   Variable weight files, split latin / latin-ext for Turkish coverage.
+   Served from /public/fonts. See _design-system/tokens/fonts-selfhost.css.
+   ========================================================================== */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latinext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/intertight-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/intertight-latinext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jbmono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jbmono-latinext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ============================================================================
+   Design tokens (from _design-system/tokens/*.css)
+   ========================================================================== */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 217 71% 15%; /* deep navy text */
+    /* ---- Brand base ---- */
+    --navy-900: #0b1e3f;
+    --navy-800: #0f2547;
+    --navy-700: #14315c;
+    --navy-600: #1e3a63;
+    --blue-700: #1d4ed8;
+    --blue-600: #2563eb;
+    --blue-500: #3b82f6;
+    --blue-100: #dbeafe;
+    --blue-50: #eff4ff;
 
-    --card: 0 0% 100%;
-    --card-foreground: 217 71% 15%;
+    /* ---- Neutral gray (slate) ---- */
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --gray-900: #0f172a;
 
-    --primary: 217 71% 15%; /* navy #0B1E3F-ish */
-    --primary-foreground: 0 0% 100%;
+    /* ---- Status / quality ---- */
+    --green-600: #16a34a;
+    --green-50: #ecfdf3;
+    --amber-600: #d97706;
+    --amber-50: #fef6e7;
+    --red-600: #dc2626;
+    --red-50: #fef2f2;
 
-    --secondary: 214 32% 95%;
-    --secondary-foreground: 217 71% 15%;
+    /* ---- Score band colors (big rings/text only) ---- */
+    --score-high: #16a34a;
+    --score-mid: #d97706;
+    --score-low: #dc2626;
+    /* Small-text score tones — WCAG AA on white */
+    --score-high-text: #15803d;
+    --score-mid-text: #b45309;
+    --score-low-text: #dc2626;
 
-    --muted: 214 32% 95%;
-    --muted-foreground: 215 16% 47%;
+    /* ---- Transcript highlight tints ---- */
+    --hl-positive: #dcfce7;
+    --hl-negative: #fee2e2;
+    --hl-flag: #fef3c7;
 
-    --accent: 217 91% 60%; /* accent blue #2563EB */
-    --accent-foreground: 0 0% 100%;
+    /* ===== Semantic aliases (light) ===== */
+    --background: #ffffff;
+    --foreground: var(--navy-900);
+    --card: #ffffff;
+    --card-foreground: var(--navy-900);
+    --popover: #ffffff;
+    --popover-foreground: var(--navy-900);
+    --primary: var(--blue-600);
+    --primary-foreground: #ffffff;
+    --secondary: var(--gray-100);
+    --secondary-foreground: var(--navy-900);
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-500);
+    --accent: var(--blue-50);
+    --accent-foreground: var(--blue-700);
+    --destructive: var(--red-600);
+    --destructive-foreground: #ffffff;
+    --success: var(--green-600);
+    --warning: var(--amber-600);
+    --border: var(--gray-200);
+    --input: var(--gray-200);
+    --ring: var(--blue-600);
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --surface-page: var(--gray-50);
+    --surface-card: #ffffff;
+    --surface-sidebar: var(--navy-900);
+    --sidebar-foreground: #c7d3e8;
+    --sidebar-active: rgba(37, 99, 235, 0.16);
+    --sidebar-active-foreground: #ffffff;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 60%;
+    --chart-1: var(--blue-600);
+    --chart-2: var(--navy-700);
+    --chart-3: var(--green-600);
+    --chart-4: var(--amber-600);
+    --chart-5: var(--gray-400);
 
-    --radius: 0.6rem;
+    /* ---- Typography ---- */
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      sans-serif;
+    --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo,
+      monospace;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-md: 15px;
+    --text-lg: 16px;
+    --text-xl: 18px;
+    --text-2xl: 22px;
+    --text-3xl: 28px;
+    --text-4xl: 34px;
+    --text-5xl: 44px;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --lh-tight: 1.2;
+    --lh-snug: 1.35;
+    --lh-normal: 1.5;
+    --lh-relaxed: 1.65;
+    --ls-tight: -0.02em;
+    --ls-normal: 0;
+    --ls-wide: 0.02em;
+    --ls-caps: 0.06em;
+    --text-display: var(--fw-bold) var(--text-4xl) / var(--lh-tight)
+      var(--font-display);
+    --text-h1: var(--fw-semibold) var(--text-3xl) / var(--lh-tight)
+      var(--font-display);
+    --text-h2: var(--fw-semibold) var(--text-2xl) / var(--lh-snug)
+      var(--font-display);
+    --text-h3: var(--fw-semibold) var(--text-xl) / var(--lh-snug)
+      var(--font-sans);
+    --text-body: var(--fw-regular) var(--text-base) / var(--lh-normal)
+      var(--font-sans);
+    --text-label: var(--fw-medium) var(--text-sm) / var(--lh-snug)
+      var(--font-sans);
+    --text-caption: var(--fw-regular) var(--text-xs) / var(--lh-snug)
+      var(--font-sans);
+
+    /* ---- Spacing / radius / shadow / layout ---- */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 20px;
+    --radius-full: 9999px;
+    --radius: var(--radius-lg);
+    --shadow-xs: 0 1px 2px rgba(11, 30, 63, 0.06);
+    --shadow-sm: 0 1px 3px rgba(11, 30, 63, 0.08), 0 1px 2px rgba(11, 30, 63, 0.04);
+    --shadow-md: 0 4px 12px rgba(11, 30, 63, 0.08), 0 2px 4px rgba(11, 30, 63, 0.04);
+    --shadow-lg: 0 12px 28px rgba(11, 30, 63, 0.12), 0 4px 8px rgba(11, 30, 63, 0.06);
+    --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.35);
+    --sidebar-width: 248px;
+    --topbar-height: 60px;
+    --content-max: 1280px;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-slow: 280ms;
   }
 
-  .dark {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 96%;
+  .dark,
+  [data-theme="dark"] {
+    --background: var(--navy-900);
+    --foreground: #e8eef7;
+    --card: var(--navy-800);
+    --card-foreground: #e8eef7;
+    --popover: var(--navy-800);
+    --popover-foreground: #e8eef7;
+    --primary: var(--blue-500);
+    --primary-foreground: #0a1730;
+    --secondary: var(--navy-700);
+    --secondary-foreground: #e8eef7;
+    --muted: var(--navy-700);
+    --muted-foreground: #94a8c6;
+    --accent: var(--navy-600);
+    --accent-foreground: #dbeafe;
+    --destructive: #f04438;
+    --destructive-foreground: #ffffff;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --score-high-text: #4ade80;
+    --score-mid-text: #fbbf24;
+    --score-low-text: #fb7185;
+    --border: #1e3a63;
+    --input: #1e3a63;
+    --ring: var(--blue-500);
+    --surface-page: #081733;
+    --surface-card: var(--navy-800);
+    --surface-sidebar: #081733;
+    --sidebar-foreground: #a9bad6;
+    --sidebar-active: rgba(59, 130, 246, 0.24);
+    --sidebar-active-foreground: #ffffff;
+    --hl-positive: rgba(34, 197, 94, 0.22);
+    --hl-negative: rgba(240, 68, 56, 0.24);
+    --hl-flag: rgba(245, 158, 11, 0.24);
+    --chart-1: var(--blue-500);
+    --chart-2: #7ca0d9;
+    --chart-3: #22c55e;
+    --chart-4: #f59e0b;
+    --chart-5: #64748b;
+  }
+}
 
-    --card: 217 45% 12%;
-    --card-foreground: 210 40% 96%;
-
-    --primary: 210 40% 96%;
-    --primary-foreground: 217 71% 15%;
-
-    --secondary: 217 33% 18%;
-    --secondary-foreground: 210 40% 96%;
-
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
-
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 63% 45%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 217 33% 20%;
-    --input: 217 33% 22%;
-    --ring: 217 91% 60%;
+/* Keyframes (from spacing.css) */
+@keyframes mv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mv-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mv-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 
@@ -65,7 +301,9 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    background: var(--surface-page);
+    color: var(--foreground);
+    font: var(--text-body);
+    -webkit-font-smoothing: antialiased;
   }
 }

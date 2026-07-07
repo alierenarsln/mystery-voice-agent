@@ -4,6 +4,7 @@ import * as React from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { useLang } from "@/components/providers";
 import { t, RUBRIC_LABELS } from "@/lib/i18n";
+import { Panel } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { StateView } from "@/components/ui/state-view";
+import { SkeletonCard } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Scenario, Language, RubricItem } from "@/lib/types";
 import { RUBRIC_KEYS } from "@/lib/types";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ListChecks } from "lucide-react";
 
 function defaultRubric(lang: Language): RubricItem[] {
   const weights: Record<string, number> = {
@@ -46,8 +48,8 @@ interface Draft {
   persona: string;
   goal: string;
   opening_line: string;
-  objections: string; // comma separated
-  must_ask: string; // comma separated
+  objections: string;
+  must_ask: string;
   rubric: RubricItem[];
   active: boolean;
 }
@@ -67,25 +69,30 @@ function emptyDraft(lang: Language): Draft {
   };
 }
 
-const toList = (s: string) =>
-  s.split(",").map((x) => x.trim()).filter(Boolean);
+const toList = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export default function ScenariosPage() {
   const { lang } = useLang();
   const supabase = React.useMemo(() => createSupabaseBrowserClient(), []);
   const [scenarios, setScenarios] = React.useState<Scenario[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const [state, setState] = React.useState<"loading" | "ready" | "empty" | "error">("loading");
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<Draft>(emptyDraft(lang));
   const [saving, setSaving] = React.useState(false);
 
   const load = React.useCallback(async () => {
-    const { data } = await supabase
-      .from("scenarios")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setScenarios((data as Scenario[]) ?? []);
-    setLoading(false);
+    try {
+      const { data, error } = await supabase
+        .from("scenarios")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data as Scenario[]) ?? [];
+      setScenarios(rows);
+      setState(rows.length === 0 ? "empty" : "ready");
+    } catch {
+      setState("error");
+    }
   }, [supabase]);
 
   React.useEffect(() => {
@@ -113,7 +120,6 @@ export default function ScenariosPage() {
   }
 
   const rubricTotal = draft.rubric.reduce((sum, r) => sum + r.weight, 0);
-
   function setWeight(key: string, weight: number) {
     setDraft((d) => ({
       ...d,
@@ -134,16 +140,12 @@ export default function ScenariosPage() {
       rubric: draft.rubric,
       active: draft.active,
     };
-    if (draft.id) {
-      await supabase.from("scenarios").update(payload).eq("id", draft.id);
-    } else {
-      await supabase.from("scenarios").insert(payload);
-    }
+    if (draft.id) await supabase.from("scenarios").update(payload).eq("id", draft.id);
+    else await supabase.from("scenarios").insert(payload);
     setSaving(false);
     setOpen(false);
     load();
   }
-
   async function remove(id: string) {
     if (!confirm(t(lang, "common.delete") + "?")) return;
     await supabase.from("scenarios").delete().eq("id", id);
@@ -151,59 +153,73 @@ export default function ScenariosPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-primary dark:text-foreground">
+        <h2 style={{ font: "var(--text-h2)", color: "var(--foreground)" }}>
           {t(lang, "scenarios.title")}
-        </h1>
+        </h2>
         <Button onClick={openNew}>
-          <Plus className="h-4 w-4" />
-          {t(lang, "scenarios.new")}
+          <Plus size={16} /> {t(lang, "scenarios.new")}
         </Button>
       </div>
 
-      {loading ? (
-        <p className="text-sm text-muted-foreground">{t(lang, "common.loading")}</p>
-      ) : scenarios.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            {t(lang, "overview.noData")}
-          </CardContent>
-        </Card>
+      {state === "loading" ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <SkeletonCard lines={4} />
+          <SkeletonCard lines={4} />
+        </div>
+      ) : state === "error" ? (
+        <Panel>
+          <StateView tone="error" icon={<ListChecks size={26} />} title={t(lang, "common.error")} />
+        </Panel>
+      ) : state === "empty" ? (
+        <Panel>
+          <StateView
+            tone="empty"
+            icon={<ListChecks size={26} />}
+            title={t(lang, "scenarios.empty.title")}
+            description={t(lang, "scenarios.empty.desc")}
+            action={
+              <Button onClick={openNew}>
+                <Plus size={15} /> {t(lang, "scenarios.new")}
+              </Button>
+            }
+          />
+        </Panel>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {scenarios.map((s) => (
-            <Card key={s.id}>
-              <CardContent className="space-y-3 p-5">
-                <div className="flex items-start justify-between">
-                  <div>
+            <Panel key={s.id}>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold">{s.name}</span>
-                      <Badge variant="outline">{s.language.toUpperCase()}</Badge>
-                      {!s.active && <Badge variant="secondary">off</Badge>}
+                      <span style={{ font: "var(--text-h3)", color: "var(--foreground)" }}>{s.name}</span>
+                      <Badge tone="outline">{s.language.toUpperCase()}</Badge>
+                      {!s.active && <Badge tone="neutral">off</Badge>}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                    <p className="mt-1 line-clamp-2" style={{ font: "var(--text-body)", color: "var(--muted-foreground)" }}>
                       {s.goal}
                     </p>
                   </div>
-                  <div className="flex gap-1">
+                  <div className="flex flex-none gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEdit(s)}>
-                      <Pencil className="h-4 w-4" />
+                      <Pencil size={15} />
                     </Button>
                     <Button variant="ghost" size="icon" onClick={() => remove(s.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 size={15} color="var(--destructive)" />
                     </Button>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {(s.rubric ?? []).map((r) => (
-                    <Badge key={r.key} variant="secondary" className="font-normal">
+                    <Badge key={r.key} tone="neutral">
                       {RUBRIC_LABELS[r.key]?.[lang] ?? r.key} %{r.weight}
                     </Badge>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </Panel>
           ))}
         </div>
       )}
@@ -212,26 +228,19 @@ export default function ScenariosPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>
-              {draft.id ? t(lang, "common.edit") : t(lang, "scenarios.new")}
-            </DialogTitle>
+            <DialogTitle>{draft.id ? t(lang, "common.edit") : t(lang, "scenarios.new")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-2 grid gap-2">
                 <Label>{t(lang, "targets.brand")}</Label>
-                <Input
-                  value={draft.name}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                />
+                <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </div>
               <div className="grid gap-2">
                 <Label>{t(lang, "targets.language")}</Label>
                 <Select
                   value={draft.language}
-                  onChange={(e) =>
-                    setDraft({ ...draft, language: e.target.value as Language })
-                  }
+                  onChange={(e) => setDraft({ ...draft, language: e.target.value as Language })}
                 >
                   <option value="tr">TR</option>
                   <option value="en">EN</option>
@@ -240,69 +249,37 @@ export default function ScenariosPage() {
             </div>
             <div className="grid gap-2">
               <Label>Persona</Label>
-              <Textarea
-                value={draft.persona}
-                onChange={(e) => setDraft({ ...draft, persona: e.target.value })}
-              />
+              <Textarea value={draft.persona} onChange={(e) => setDraft({ ...draft, persona: e.target.value })} />
             </div>
             <div className="grid gap-2">
               <Label>Goal</Label>
-              <Textarea
-                value={draft.goal}
-                onChange={(e) => setDraft({ ...draft, goal: e.target.value })}
-              />
+              <Textarea value={draft.goal} onChange={(e) => setDraft({ ...draft, goal: e.target.value })} />
             </div>
             <div className="grid gap-2">
               <Label>Opening line</Label>
-              <Input
-                value={draft.opening_line}
-                onChange={(e) =>
-                  setDraft({ ...draft, opening_line: e.target.value })
-                }
-              />
+              <Input value={draft.opening_line} onChange={(e) => setDraft({ ...draft, opening_line: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label>Objections (virgülle)</Label>
-                <Input
-                  value={draft.objections}
-                  onChange={(e) =>
-                    setDraft({ ...draft, objections: e.target.value })
-                  }
-                />
+                <Input value={draft.objections} onChange={(e) => setDraft({ ...draft, objections: e.target.value })} />
               </div>
               <div className="grid gap-2">
                 <Label>Must ask (virgülle)</Label>
-                <Input
-                  value={draft.must_ask}
-                  onChange={(e) =>
-                    setDraft({ ...draft, must_ask: e.target.value })
-                  }
-                />
+                <Input value={draft.must_ask} onChange={(e) => setDraft({ ...draft, must_ask: e.target.value })} />
               </div>
             </div>
 
-            {/* Rubric editor */}
             <div className="grid gap-3 rounded-lg border p-4">
               <div className="flex items-center justify-between">
                 <Label>{t(lang, "scenarios.rubric")}</Label>
-                <Badge variant={rubricTotal === 100 ? "success" : "warning"}>
-                  Σ {rubricTotal}%
-                </Badge>
+                <Badge tone={rubricTotal === 100 ? "success" : "warning"}>Σ {rubricTotal}%</Badge>
               </div>
               {draft.rubric.map((r) => (
                 <div key={r.key} className="grid grid-cols-[1fr_2fr_auto] items-center gap-3">
-                  <span className="text-sm">
-                    {RUBRIC_LABELS[r.key]?.[lang] ?? r.key}
-                  </span>
-                  <Slider
-                    value={[r.weight]}
-                    min={0}
-                    max={50}
-                    step={5}
-                    onValueChange={(v) => setWeight(r.key, v[0])}
-                  />
-                  <span className="w-10 text-right text-sm font-medium">
+                  <span className="text-sm">{RUBRIC_LABELS[r.key]?.[lang] ?? r.key}</span>
+                  <Slider value={[r.weight]} min={0} max={50} step={5} onValueChange={(v) => setWeight(r.key, v[0])} />
+                  <span className="w-10 text-right text-sm font-medium" style={{ fontFamily: "var(--font-mono)" }}>
                     %{r.weight}
                   </span>
                 </div>

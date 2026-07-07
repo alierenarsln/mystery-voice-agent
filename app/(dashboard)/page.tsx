@@ -5,28 +5,26 @@ import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { useLang } from "@/components/providers";
 import { t } from "@/lib/i18n";
-import { formatDate, scoreColor } from "@/lib/utils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { formatDate, scoreText, scoreFill, verdictFor } from "@/lib/utils";
+import { Panel } from "@/components/ui/panel";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { Badge } from "@/components/ui/badge";
+import { StateView } from "@/components/ui/state-view";
+import { Skeleton, SkeletonCard } from "@/components/ui/skeleton";
 import { ScoreTrendChart, type TrendPoint } from "@/components/score-trend-chart";
-import { StatusBadge } from "@/components/status-badge";
 import type { Call, Audit } from "@/lib/types";
-import { Phone, Gauge, Flag, Target as TargetIcon } from "lucide-react";
+import {
+  Phone,
+  Gauge,
+  Flag,
+  Target as TargetIcon,
+  PhoneOff,
+  TriangleAlert,
+  ChevronRight,
+} from "lucide-react";
 
 type CallRow = Omit<Call, "target" | "scenario" | "audit"> & {
-  target: { brand: string } | null;
+  target: { brand: string; phone_e164: string } | null;
   scenario: { name: string } | null;
   audits: Audit[] | null;
 };
@@ -35,48 +33,46 @@ export default function OverviewPage() {
   const { lang } = useLang();
   const [rows, setRows] = React.useState<CallRow[]>([]);
   const [activeTargets, setActiveTargets] = React.useState(0);
-  const [loading, setLoading] = React.useState(true);
+  const [state, setState] = React.useState<"loading" | "ready" | "empty" | "error">("loading");
 
   React.useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     (async () => {
-      const [{ data: calls }, { count }] = await Promise.all([
-        supabase
-          .from("calls")
-          .select(
-            "*, target:targets(brand), scenario:scenarios(name), audits(*)"
-          )
-          .order("created_at", { ascending: false })
-          .limit(50),
-        supabase
-          .from("targets")
-          .select("id", { count: "exact", head: true })
-          .eq("active", true),
-      ]);
-      setRows((calls as CallRow[]) ?? []);
-      setActiveTargets(count ?? 0);
-      setLoading(false);
+      try {
+        const [callsRes, targetsRes] = await Promise.all([
+          supabase
+            .from("calls")
+            .select(
+              "*, target:targets(brand, phone_e164), scenario:scenarios(name), audits(*)"
+            )
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("targets")
+            .select("id", { count: "exact", head: true })
+            .eq("active", true),
+        ]);
+        if (callsRes.error) throw callsRes.error;
+        const calls = (callsRes.data as CallRow[]) ?? [];
+        setRows(calls);
+        setActiveTargets(targetsRes.count ?? 0);
+        setState(calls.length === 0 ? "empty" : "ready");
+      } catch {
+        setState("error");
+      }
     })();
   }, []);
 
-  const audited = rows
-    .map((r) => r.audits?.[0])
-    .filter((a): a is Audit => !!a);
-
+  const audited = rows.map((r) => r.audits?.[0]).filter((a): a is Audit => !!a);
   const avgScore =
     audited.length > 0
-      ? Math.round(
-          audited.reduce((s, a) => s + (a.overall_score ?? 0), 0) /
-            audited.length
-        )
+      ? Math.round(audited.reduce((s, a) => s + (a.overall_score ?? 0), 0) / audited.length)
       : null;
-
   const redFlags = audited.reduce(
     (s, a) => s + (Array.isArray(a.red_flags) ? a.red_flags.length : 0),
     0
   );
 
-  // Trend: oldest → newest audited calls.
   const trend: TrendPoint[] = [...rows]
     .filter((r) => r.audits?.[0])
     .reverse()
@@ -85,119 +81,228 @@ export default function OverviewPage() {
       score: r.audits![0].overall_score ?? 0,
     }));
 
+  // Scenario breakdown: average score per scenario name.
+  const byScenario = new Map<string, { sum: number; n: number }>();
+  for (const r of rows) {
+    const name = r.scenario?.name;
+    const sc = r.audits?.[0]?.overall_score;
+    if (name && typeof sc === "number") {
+      const cur = byScenario.get(name) ?? { sum: 0, n: 0 };
+      cur.sum += sc;
+      cur.n += 1;
+      byScenario.set(name, cur);
+    }
+  }
+  const scenarioBars = Array.from(byScenario.entries())
+    .map(([name, v]) => ({ name, score: Math.round(v.sum / v.n) }))
+    .slice(0, 5);
+
   const recent = rows.slice(0, 5);
 
-  const kpis = [
-    { label: t(lang, "kpi.totalCalls"), value: rows.length, icon: Phone },
+  if (state === "loading") {
+    return (
+      <div className="flex flex-col gap-5">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <SkeletonCard key={i} lines={2} />
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <Panel title=" ">
+            <Skeleton variant="block" height={180} />
+          </Panel>
+          <SkeletonCard lines={5} />
+        </div>
+        <SkeletonCard lines={5} />
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <Panel>
+        <StateView
+          tone="error"
+          icon={<TriangleAlert size={26} />}
+          title={t(lang, "overview.error")}
+          description="Gösterge paneli verilerine ulaşılamadı. Lütfen tekrar deneyin."
+        />
+      </Panel>
+    );
+  }
+
+  const kpis: {
+    label: string;
+    value: React.ReactNode;
+    icon: React.ReactNode;
+    colored: number | null;
+  }[] = [
+    { label: t(lang, "kpi.totalCalls"), value: rows.length, icon: <Phone size={16} />, colored: null },
     {
       label: t(lang, "kpi.avgScore"),
       value: avgScore ?? "—",
-      icon: Gauge,
-      colored: true,
+      icon: <Gauge size={16} />,
+      colored: avgScore,
     },
-    { label: t(lang, "kpi.redFlags"), value: redFlags, icon: Flag },
-    { label: t(lang, "kpi.activeTargets"), value: activeTargets, icon: TargetIcon },
+    { label: t(lang, "kpi.redFlags"), value: redFlags, icon: <Flag size={16} />, colored: null },
+    { label: t(lang, "kpi.activeTargets"), value: activeTargets, icon: <TargetIcon size={16} />, colored: null },
   ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-primary dark:text-foreground">
-        {t(lang, "nav.overview")}
-      </h1>
-
-      {/* KPI cards */}
+    <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {kpis.map((k) => {
-          const Icon = k.icon;
-          return (
-            <Card key={k.label}>
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="rounded-lg bg-accent/10 p-2.5 text-accent">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <div
-                    className={
-                      "text-2xl font-bold " +
-                      (k.colored && typeof k.value === "number"
-                        ? scoreColor(k.value as number)
-                        : "text-foreground")
-                    }
-                  >
-                    {loading ? "…" : k.value}
-                  </div>
-                  <div className="text-xs text-muted-foreground">{k.label}</div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {kpis.map((k) => (
+          <KpiCard
+            key={k.label}
+            label={k.label}
+            value={
+              k.colored != null ? (
+                <span style={{ color: scoreText(k.colored) }}>{k.value}</span>
+              ) : (
+                k.value
+              )
+            }
+            icon={k.icon}
+            hint={lang === "tr" ? "son 30 arama" : "last 30 calls"}
+          />
+        ))}
       </div>
 
-      {/* Trend */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t(lang, "overview.trend")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ScoreTrendChart data={trend} />
-        </CardContent>
-      </Card>
-
-      {/* Recent calls */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t(lang, "overview.recent")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {recent.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              {t(lang, "overview.noData")}
-            </p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t(lang, "targets.brand")}</TableHead>
-                  <TableHead>{t(lang, "nav.scenarios")}</TableHead>
-                  <TableHead>{t(lang, "call.audit")}</TableHead>
-                  <TableHead className="text-right">
-                    {t(lang, "overview.recent")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recent.map((c) => {
-                  const score = c.audits?.[0]?.overall_score;
-                  return (
-                    <TableRow key={c.id}>
-                      <TableCell>
-                        <Link
-                          href={`/calls/${c.id}`}
-                          className="font-medium hover:text-accent hover:underline"
-                        >
-                          {c.target?.brand ?? "—"}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {c.scenario?.name ?? "—"}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={c.status} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <span className={"font-semibold " + scoreColor(score)}>
-                          {score ?? "—"}
+      {state === "empty" ? (
+        <Panel>
+          <StateView
+            tone="empty"
+            icon={<PhoneOff size={26} />}
+            title={t(lang, "overview.empty.title")}
+            description={t(lang, "overview.empty.desc")}
+          />
+        </Panel>
+      ) : (
+        <>
+          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+            <Panel title={t(lang, "overview.trend")} description={lang === "tr" ? "Puanlanan aramalar" : "Scored calls"}>
+              <ScoreTrendChart data={trend} />
+            </Panel>
+            <Panel
+              title={lang === "tr" ? "Senaryo kırılımı" : "Scenario breakdown"}
+              description={lang === "tr" ? "Ortalama skor" : "Average score"}
+            >
+              {scenarioBars.length === 0 ? (
+                <p className="py-4 text-sm text-muted-foreground">—</p>
+              ) : (
+                <div className="mt-1 flex flex-col gap-3">
+                  {scenarioBars.map((s) => (
+                    <div key={s.name} className="flex flex-col gap-1.5">
+                      <div
+                        className="flex justify-between"
+                        style={{ font: "var(--text-caption)", color: "var(--foreground)" }}
+                      >
+                        <span className="truncate">{s.name}</span>
+                        <span style={{ fontFamily: "var(--font-mono)", color: scoreText(s.score) }}>
+                          {s.score}
                         </span>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                      </div>
+                      <div
+                        style={{
+                          height: 7,
+                          borderRadius: "var(--radius-full)",
+                          background: "var(--muted)",
+                          overflow: "hidden",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${s.score}%`,
+                            height: "100%",
+                            background: scoreFill(s.score),
+                            borderRadius: "var(--radius-full)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </div>
+
+          <Panel
+            title={t(lang, "overview.recent")}
+            description={lang === "tr" ? "En son puanlanan aramalar" : "Latest scored calls"}
+          >
+            <div className="flex flex-col">
+              {recent.map((c, i) => {
+                const score = c.audits?.[0]?.overall_score;
+                const v = verdictFor(score);
+                const brand = c.target?.brand ?? "—";
+                const initials = brand
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase();
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/calls/${c.id}`}
+                    className="grid items-center gap-3 rounded-md transition-colors hover:bg-muted"
+                    style={{
+                      gridTemplateColumns: "1fr 150px 70px 92px 24px",
+                      padding: "12px 8px",
+                      borderTop: i ? "1px solid var(--border)" : "none",
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="flex flex-none items-center justify-center"
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: "50%",
+                          background: "var(--accent)",
+                          color: "var(--accent-foreground)",
+                          fontSize: 12,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {initials}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate" style={{ font: "var(--text-label)", color: "var(--foreground)" }}>
+                          {brand}
+                        </div>
+                        <div className="truncate" style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+                          {c.scenario?.name ?? "—"}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className="truncate"
+                      style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--muted-foreground)" }}
+                    >
+                      {c.target?.phone_e164 ?? "—"}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 16,
+                        fontWeight: 600,
+                        color: score != null ? scoreText(score) : "var(--muted-foreground)",
+                      }}
+                    >
+                      {score ?? "—"}
+                    </span>
+                    <Badge tone={score != null ? v.tone : "neutral"} dot>
+                      {score != null ? v.label : t(lang, `status.${c.status}` as never)}
+                    </Badge>
+                    <ChevronRight size={16} color="var(--muted-foreground)" />
+                  </Link>
+                );
+              })}
+            </div>
+          </Panel>
+        </>
+      )}
     </div>
   );
 }

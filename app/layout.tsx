@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
+// Fonts (Inter / Inter Tight / JetBrains Mono) are self-hosted via @font-face
+// in globals.css (files in /public/fonts). No Google Fonts CDN.
 
 export const metadata: Metadata = {
-  title: "Gizli Müşteri Voice Agent",
+  title: "Mystery Voice — Gizli Müşteri Voice Agent",
   description:
     "AI ile satış ekiplerinizi arayıp otomatik puanlayan gizli müşteri platformu.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({
@@ -18,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="tr" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

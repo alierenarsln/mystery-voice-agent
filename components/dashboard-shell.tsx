@@ -5,25 +5,54 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { useLang, useTheme } from "@/components/providers";
-import { t } from "@/lib/i18n";
+import { t, type DictKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
-  Phone,
-  Target,
-  ClipboardList,
+  Users,
+  ListChecks,
+  CalendarClock,
   Sun,
   Moon,
   LogOut,
-  Mic,
 } from "lucide-react";
 
 const nav = [
-  { href: "/", key: "nav.overview" as const, icon: LayoutDashboard },
-  { href: "/targets", key: "nav.targets" as const, icon: Target },
-  { href: "/scenarios", key: "nav.scenarios" as const, icon: ClipboardList },
+  { href: "/", key: "nav.overview" as DictKey, icon: LayoutDashboard },
+  { href: "/targets", key: "nav.targets" as DictKey, icon: Users },
+  { href: "/scenarios", key: "nav.scenarios" as DictKey, icon: ListChecks },
+  { href: "/schedule", key: "nav.schedule" as DictKey, icon: CalendarClock },
 ];
+
+function LogoMark() {
+  return (
+    <span
+      className="flex flex-none items-center justify-center"
+      style={{ width: 30, height: 30, borderRadius: 8, background: "var(--primary)" }}
+    >
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-label="Mystery Voice"
+      >
+        <path d="M3 8v8" />
+        <path d="M6.5 4v16" />
+        <path d="M10 7v10" />
+        <path d="M12.5 12.5l3 3 6.5-8" />
+      </svg>
+    </span>
+  );
+}
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
 
 export function DashboardShell({
   email,
@@ -37,6 +66,12 @@ export function DashboardShell({
   const { lang, setLang } = useLang();
   const { theme, toggleTheme } = useTheme();
 
+  const activeItem = nav.find((n) => isActive(pathname, n.href)) ?? nav[0];
+  const title = pathname.startsWith("/calls")
+    ? "Arama Detayı"
+    : t(lang, activeItem.key);
+  const initials = (email ?? "MV").slice(0, 2).toUpperCase();
+
   async function signOut() {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
@@ -45,115 +80,199 @@ export function DashboardShell({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen" style={{ background: "var(--surface-page)" }}>
       {/* Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:flex">
-        <div className="flex h-16 items-center gap-2 border-b px-6 text-primary">
-          <Mic className="h-6 w-6 text-accent" />
-          <span className="font-bold">Mystery Voice</span>
+      <aside
+        className="hidden shrink-0 flex-col md:flex"
+        style={{
+          width: "var(--sidebar-width)",
+          background: "var(--surface-sidebar)",
+          padding: "18px 14px",
+          gap: 6,
+          borderRight: "1px solid rgba(255,255,255,0.06)",
+        }}
+      >
+        <div className="flex items-center gap-2.5" style={{ padding: "4px 8px 18px" }}>
+          <LogoMark />
+          <span
+            style={{
+              fontFamily: "var(--font-display)",
+              fontWeight: 700,
+              fontSize: 17,
+              color: "#fff",
+              letterSpacing: "-0.01em",
+            }}
+          >
+            Mystery<span style={{ color: "var(--blue-500)" }}>Voice</span>
+          </span>
         </div>
-        <nav className="flex-1 space-y-1 p-3">
-          {nav.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {t(lang, item.key)}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="border-t p-3 text-xs text-muted-foreground">
-          <div className="truncate px-3 pb-2">{email}</div>
+
+        {nav.map((n) => {
+          const on = isActive(pathname, n.href);
+          const Icon = n.icon;
+          return (
+            <Link
+              key={n.href}
+              href={n.href}
+              className="flex items-center gap-3 rounded-md transition-colors"
+              style={{
+                padding: "10px 12px",
+                fontFamily: "var(--font-sans)",
+                fontSize: 14,
+                fontWeight: on ? 600 : 500,
+                background: on ? "var(--sidebar-active)" : "transparent",
+                color: on ? "#fff" : "var(--sidebar-foreground)",
+              }}
+            >
+              <Icon size={18} />
+              {t(lang, n.key)}
+            </Link>
+          );
+        })}
+
+        <div className="mt-auto">
+          <div
+            style={{
+              padding: 12,
+              borderRadius: "var(--radius-lg)",
+              background: "rgba(255,255,255,0.05)",
+            }}
+          >
+            <div style={{ fontSize: 12, color: "var(--sidebar-foreground)", marginBottom: 4 }}>
+              Oturum
+            </div>
+            <div
+              className="truncate"
+              style={{ fontSize: 13, fontWeight: 600, color: "#fff" }}
+              title={email ?? ""}
+            >
+              {email ?? "—"}
+            </div>
+          </div>
         </div>
       </aside>
 
       {/* Main */}
       <div className="flex flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b bg-card px-6">
-          {/* Mobile brand */}
-          <div className="flex items-center gap-2 text-primary md:hidden">
-            <Mic className="h-5 w-5 text-accent" />
-            <span className="font-bold">Mystery Voice</span>
+        <header
+          className="flex flex-none items-center justify-between"
+          style={{
+            height: "var(--topbar-height)",
+            padding: "0 24px",
+            background: "var(--surface-card)",
+            borderBottom: "1px solid var(--border)",
+          }}
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="md:hidden">
+              <LogoMark />
+            </span>
+            <h1 style={{ font: "var(--text-h2)", color: "var(--foreground)", margin: 0 }}>
+              {title}
+            </h1>
           </div>
-          <div className="hidden md:block" />
 
-          <div className="flex items-center gap-2">
-            <div className="flex overflow-hidden rounded-md border text-xs">
-              <button
-                onClick={() => setLang("tr")}
-                className={cn(
-                  "px-2 py-1",
-                  lang === "tr"
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                TR
-              </button>
-              <button
-                onClick={() => setLang("en")}
-                className={cn(
-                  "px-2 py-1",
-                  lang === "en"
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                EN
-              </button>
+          <div className="flex items-center gap-2.5">
+            <div
+              className="flex gap-1"
+              style={{ background: "var(--muted)", padding: 3, borderRadius: "var(--radius-md)" }}
+            >
+              {(["tr", "en"] as const).map((l) => (
+                <button
+                  key={l}
+                  onClick={() => setLang(l)}
+                  style={{
+                    padding: "5px 10px",
+                    border: "none",
+                    borderRadius: "var(--radius-sm)",
+                    cursor: "pointer",
+                    fontFamily: "var(--font-sans)",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    background: lang === l ? "var(--surface-card)" : "transparent",
+                    color: lang === l ? "var(--foreground)" : "var(--muted-foreground)",
+                    boxShadow: lang === l ? "var(--shadow-xs)" : "none",
+                  }}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
             </div>
-            <Button variant="ghost" size="icon" onClick={toggleTheme}>
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={signOut} title={t(lang, "nav.signout")}>
-              <LogOut className="h-4 w-4" />
-            </Button>
+            <button
+              onClick={toggleTheme}
+              aria-label="Tema"
+              className="flex items-center justify-center"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: "var(--radius-md)",
+                border: "1px solid var(--border)",
+                background: "var(--surface-card)",
+                color: "var(--foreground)",
+                cursor: "pointer",
+              }}
+            >
+              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <button
+              onClick={signOut}
+              aria-label={t(lang, "nav.signout")}
+              title={t(lang, "nav.signout")}
+              className="flex items-center justify-center"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: "var(--radius-md)",
+                border: "1px solid var(--border)",
+                background: "var(--surface-card)",
+                color: "var(--foreground)",
+                cursor: "pointer",
+              }}
+            >
+              <LogOut size={16} />
+            </button>
+            <div
+              className="flex items-center justify-center"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: "50%",
+                background: "var(--navy-700)",
+                color: "#fff",
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {initials}
+            </div>
           </div>
         </header>
 
         {/* Mobile nav */}
-        <nav className="flex gap-1 border-b bg-card p-2 md:hidden">
-          {nav.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
+        <nav
+          className="flex gap-1 md:hidden"
+          style={{ background: "var(--surface-card)", borderBottom: "1px solid var(--border)", padding: 8 }}
+        >
+          {nav.map((n) => {
+            const on = isActive(pathname, n.href);
+            const Icon = n.icon;
             return (
               <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-xs",
-                  active ? "text-accent" : "text-muted-foreground"
-                )}
+                key={n.href}
+                href={n.href}
+                className="flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-xs"
+                style={{ color: on ? "var(--primary)" : "var(--muted-foreground)" }}
               >
-                <Icon className="h-4 w-4" />
-                {t(lang, item.key)}
+                <Icon size={18} />
+                {t(lang, n.key)}
               </Link>
             );
           })}
         </nav>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6" style={{ maxWidth: "var(--content-max)", width: "100%" }}>
+          {children}
+        </main>
       </div>
     </div>
   );

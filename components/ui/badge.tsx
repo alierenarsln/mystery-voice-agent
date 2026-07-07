@@ -1,32 +1,59 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-accent text-accent-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        success: "border-transparent bg-emerald-500 text-white",
-        warning: "border-transparent bg-amber-500 text-white",
-        destructive: "border-transparent bg-destructive text-destructive-foreground",
-        outline: "text-foreground",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  }
-);
+export type BadgeTone =
+  | "neutral"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger"
+  | "outline";
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+const toneStyle: Record<BadgeTone, { bg: string; fg: string; dot: string }> = {
+  neutral: { bg: "var(--muted)", fg: "var(--muted-foreground)", dot: "var(--gray-400)" },
+  info: { bg: "var(--accent)", fg: "var(--accent-foreground)", dot: "var(--primary)" },
+  success: {
+    bg: "color-mix(in srgb, var(--success) 14%, transparent)",
+    fg: "var(--score-high-text)",
+    dot: "var(--success)",
+  },
+  warning: {
+    bg: "color-mix(in srgb, var(--warning) 16%, transparent)",
+    fg: "var(--score-mid-text)",
+    dot: "var(--warning)",
+  },
+  danger: {
+    bg: "color-mix(in srgb, var(--destructive) 14%, transparent)",
+    fg: "var(--score-low-text)",
+    dot: "var(--destructive)",
+  },
+  outline: { bg: "transparent", fg: "var(--foreground)", dot: "var(--gray-400)" },
+};
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+export function Badge({
+  tone = "neutral",
+  dot = false,
+  className,
+  children,
+  style,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; dot?: boolean }) {
+  const t = toneStyle[tone];
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        tone === "outline" && "border"
+      )}
+      style={{ background: t.bg, color: t.fg, ...style }}
+      {...rest}
+    >
+      {dot && (
+        <span
+          style={{ width: 6, height: 6, borderRadius: "50%", background: t.dot, flex: "none" }}
+        />
+      )}
+      {children}
+    </span>
   );
 }
-
-export { Badge, badgeVariants };
