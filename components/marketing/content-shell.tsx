@@ -54,12 +54,16 @@ export function ContentShell({
   title,
   subtitle,
   updated,
+  wide,
+  center,
   children,
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   updated?: string;
+  wide?: boolean;
+  center?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -83,8 +87,8 @@ export function ContentShell({
         </div>
       </header>
 
-      <main className="wrap content-wrap">
-        <div className="content-hero">
+      <main className={`wrap content-wrap${wide ? " content-wrap-wide" : ""}`}>
+        <div className={`content-hero${center ? " content-hero-center" : ""}`}>
           {eyebrow && <span className="eyebrow">{eyebrow}</span>}
           <h1 className="content-title">{title}</h1>
           {subtitle && <p className="lead">{subtitle}</p>}

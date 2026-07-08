@@ -969,6 +969,278 @@
 .mv-landing .content-foot-links a:hover {
   color: var(--foreground);
 }
+.mv-landing .content-wrap-wide {
+  max-width: 1120px;
+}
+.mv-landing .content-hero-center {
+  align-items: center;
+  text-align: center;
+}
+
+/* Nav mega-menu */
+.mv-landing .mega-wrap {
+  position: relative;
+}
+.mv-landing .mega-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.mv-landing .mega-trigger:hover,
+.mv-landing .mega-trigger.on {
+  color: var(--foreground);
+}
+.mv-landing .mega-trigger .chev {
+  transition: transform 0.18s var(--ease-out);
+}
+.mv-landing .mega-trigger.on .chev {
+  transform: rotate(180deg);
+}
+.mv-landing .mega {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  width: min(920px, 92vw);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out);
+  z-index: 60;
+}
+.mv-landing .mega::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+.mv-landing .mega.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+.mv-landing .mega-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 0.9fr;
+  gap: 22px;
+}
+.mv-landing .mega-h {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  margin-bottom: 12px;
+}
+.mv-landing .mega-col a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  margin: -4px -8px 2px;
+  border-radius: var(--radius-md);
+}
+.mv-landing .mega-col a:hover {
+  background: var(--muted);
+}
+.mv-landing .mega-col a b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.mv-landing .mega-col a span {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+.mv-landing .mega-promo {
+  background: linear-gradient(160deg, var(--accent), var(--surface-page));
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.mv-landing .mega-promo p {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+/* Roles section */
+.mv-landing .role-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 36px 0 28px;
+}
+.mv-landing .role-tab {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.16s var(--ease-out);
+}
+.mv-landing .role-tab:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+.mv-landing .role-tab.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground, #fff);
+}
+.mv-landing .role-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  padding: 36px;
+}
+.mv-landing .role-copy h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+.mv-landing .role-points {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mv-landing .role-point {
+  display: flex;
+  gap: 12px;
+}
+.mv-landing .role-ico {
+  color: var(--score-high);
+  flex: none;
+  margin-top: 1px;
+}
+.mv-landing .role-point b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.mv-landing .role-point p {
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.mv-landing .role-media {
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+/* Pricing */
+.mv-landing .price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 860px;
+  margin: 8px auto 0;
+}
+.mv-landing .price-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+.mv-landing .price-card.featured {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.mv-landing .price-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mv-landing .price-head h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+.mv-landing .price-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.mv-landing .price-cta {
+  width: 100%;
+}
+.mv-landing .price-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mv-landing .price-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.mv-landing .price-list li svg {
+  color: var(--score-high);
+  flex: none;
+  margin-top: 2px;
+}
+.mv-landing .price-faq {
+  max-width: 760px;
+  margin: 56px auto 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mv-landing .price-qa {
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.mv-landing .price-qa h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.mv-landing .price-qa p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
 
 /* Feature blocks */
 .mv-landing .feature {
@@ -1188,7 +1460,7 @@
 }
 .mv-landing .foot-grid {
   display: grid;
-  grid-template-columns: 1.6fr repeat(4, 1fr);
+  grid-template-columns: 1.6fr repeat(5, 1fr);
   gap: 32px;
 }
 .mv-landing .foot-brand {
@@ -1196,6 +1468,11 @@
   flex-direction: column;
   gap: 12px;
   max-width: 260px;
+}
+.mv-landing .foot-trust {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
 }
 .mv-landing .foot-brand p {
   font-size: 13px;
@@ -1270,6 +1547,8 @@
   .mv-landing .hero-grid,
   .mv-landing .feature,
   .mv-landing .metrics .grid,
+  .mv-landing .role-panel,
+  .mv-landing .price-grid,
   .mv-landing .foot-grid {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -1294,6 +1573,7 @@
   .mv-landing .sec-badges,
   .mv-landing .metrics .grid,
   .mv-landing .blog-grid,
+  .mv-landing .price-grid,
   .mv-landing .foot-grid {
     grid-template-columns: 1fr;
   }

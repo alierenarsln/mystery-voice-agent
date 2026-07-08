@@ -63,12 +63,82 @@ const FAQ = [
   },
 ];
 
+const SOLUTIONS = {
+  product: [
+    { t: "Gizli Müşteri Denetimi", d: "Gerçek aramalarla ekibinizi sahada test edin." },
+    { t: "Otomatik Puanlama", d: "Her çağrıyı ağırlıklı rubric ile puanlayın." },
+    { t: "Rapor & Koçluk", d: "Skor, red flag ve somut koçluk önerileri." },
+  ],
+  useCases: [
+    { t: "Satış Ekibi Denetimi", d: "Satış görüşmelerini standartlaştırın." },
+    { t: "Müşteri Hizmetleri QA", d: "Destek çağrılarının kalitesini ölçün." },
+    { t: "Onboarding & Sertifikasyon", d: "Yeni ekibi gerçek senaryolarla yetiştirin." },
+    { t: "İşe Alım Değerlendirme", d: "Adayları objektif, tekrarlanabilir ölçün." },
+    { t: "Uyum & Mevzuat Denetimi", d: "Kritik ihlalleri red flag olarak yakalayın." },
+  ],
+  industries: [
+    { t: "Lojistik & Nakliye", d: "Operasyon yoğun ekiplerde tutarlı denetim." },
+    { t: "B2B SaaS", d: "Karmaşık satış hunilerinde kalite kontrolü." },
+    { t: "Çağrı Merkezleri", d: "Yüksek hacimli çağrılarda örnekleme denetimi." },
+    { t: "Finans & Danışmanlık", d: "Mevzuata duyarlı görüşmelerde güvence." },
+  ],
+};
+
+const ROLES = [
+  {
+    key: "Satış Müdürü",
+    h: "Ekiplerinizin gerçek performansını, veriyle görün",
+    points: [
+      ["Zayıf halkayı erken yakalayın", "Hangi ekip hangi kriterde düşüyor, tek panelde görün."],
+      ["Kararı tahmine değil skora dayandırın", "Tutarlı rubric ile ekipler arası adil karşılaştırma."],
+      ["Trendi izleyin", "Denetim turları arasında gelişimi net takip edin."],
+    ],
+  },
+  {
+    key: "Kalite Ekibi",
+    h: "Denetimi standartlaştırın, öznellikten çıkarın",
+    points: [
+      ["Sabit kriter, açık ağırlık", "Aynı davranış her çağrıda aynı puanlanır."],
+      ["Red flag disiplini", "Kritik ihlaller skordan bağımsız işaretlenir."],
+      ["Kanıtlı skorlar", "Her puanın arkasında transkript ve ses kaydı vardır."],
+    ],
+  },
+  {
+    key: "Ekip Lideri",
+    h: "Her yöneticiyi daha iyi bir koça dönüştürün",
+    points: [
+      ["Hazır koçluk önerileri", "Her çağrı için somut, uygulanabilir geri bildirim."],
+      ["Bire bir görüşmeye hazır girin", "Dakikalar içinde odaklanacağınız noktalar."],
+      ["Gelişimi ölçün", "Koçluğun sonuca etkisini takip edin."],
+    ],
+  },
+  {
+    key: "İK & İşe Alım",
+    h: "Adayları gerçek satış anlarıyla değerlendirin",
+    points: [
+      ["Objektif değerlendirme", "Herkes aynı senaryo ve aynı rubric ile ölçülür."],
+      ["Tekrarlanabilir süreç", "Mülakat sonuçları karşılaştırılabilir kalır."],
+      ["Hızlı eleme", "Uygun adayı sahaya çıkmadan görün."],
+    ],
+  },
+  {
+    key: "Temsilci",
+    h: "Kör noktalarını gör, kendini geliştir",
+    points: [
+      ["Baskı altında pratik", "Gerçekçi itirazlarla güvenli ortamda çalış."],
+      ["Net geri bildirim", "Neyi iyi yaptın, nerede geliştirmelisin — açıkça."],
+      ["Kendi hızında ilerle", "Skorunu takip et, hedefe odaklan."],
+    ],
+  },
+];
 
 export function LandingContent() {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const navRef = React.useRef<HTMLElement>(null);
   const [open, setOpen] = React.useState(0);
   const [signedIn, setSignedIn] = React.useState(false);
+  const [mega, setMega] = React.useState(false);
+  const [role, setRole] = React.useState(0);
 
   // Reflect auth in the nav: signed-in visitors see "Panele git" → /app.
   React.useEffect(() => {
@@ -192,9 +262,60 @@ export function LandingContent() {
             </span>
           </Link>
           <nav className="nav-menu">
-            <a href="#nasil">Ürün</a>
+            <div
+              className="mega-wrap"
+              onMouseEnter={() => setMega(true)}
+              onMouseLeave={() => setMega(false)}
+            >
+              <button
+                type="button"
+                className={`mega-trigger${mega ? " on" : ""}`}
+                aria-expanded={mega}
+                onClick={() => setMega((v) => !v)}
+              >
+                Çözümler <ChevronDown size={15} className="chev" />
+              </button>
+              <div className={`mega${mega ? " open" : ""}`} role="menu">
+                <div className="mega-cols">
+                  <div className="mega-col">
+                    <span className="mega-h">Ürün</span>
+                    {SOLUTIONS.product.map((x) => (
+                      <a href="#nasil" key={x.t} onClick={() => setMega(false)}>
+                        <b>{x.t}</b>
+                        <span>{x.d}</span>
+                      </a>
+                    ))}
+                  </div>
+                  <div className="mega-col">
+                    <span className="mega-h">Kullanım Alanları</span>
+                    {SOLUTIONS.useCases.map((x) => (
+                      <a href="#nasil" key={x.t} onClick={() => setMega(false)}>
+                        <b>{x.t}</b>
+                        <span>{x.d}</span>
+                      </a>
+                    ))}
+                  </div>
+                  <div className="mega-col">
+                    <span className="mega-h">Sektörler</span>
+                    {SOLUTIONS.industries.map((x) => (
+                      <a href="#nasil" key={x.t} onClick={() => setMega(false)}>
+                        <b>{x.t}</b>
+                        <span>{x.d}</span>
+                      </a>
+                    ))}
+                  </div>
+                  <div className="mega-promo">
+                    <span className="mega-h">Ürün kataloğu</span>
+                    <p>Sesli ajan ürünlerini panelden yönetin: prompt, bilgi tabanı, telefon.</p>
+                    <Link className="btn btn-primary btn-sm" href="/login" onClick={() => setMega(false)}>
+                      Panele git
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
             <a href="#nasil">Nasıl çalışır</a>
-            <a href="#metrics">Fiyatlandırma</a>
+            <Link href="/fiyatlandirma">Fiyatlandırma</Link>
             <a href="#blog">Blog</a>
             <a href="#faq">SSS</a>
           </nav>
@@ -496,6 +617,73 @@ export function LandingContent() {
         </div>
       </section>
 
+      {/* ROLES */}
+      <section id="roller" style={{ background: "var(--surface-page)" }}>
+        <div className="wrap">
+          <div className="sec-head center reveal">
+            <span className="eyebrow">Herkes için</span>
+            <h2 className="h2">Gelir ekibinizdeki <em>herkes</em> için</h2>
+            <p className="lead">Farklı roller, farklı ihtiyaçlar. Mystery Voice hepsine tek panelden hizmet eder.</p>
+          </div>
+
+          <div className="role-tabs reveal">
+            {ROLES.map((r, i) => (
+              <button
+                key={r.key}
+                className={`role-tab${role === i ? " on" : ""}`}
+                onClick={() => setRole(i)}
+              >
+                {r.key}
+              </button>
+            ))}
+          </div>
+
+          <div className="role-panel reveal">
+            <div className="role-copy">
+              <h3>{ROLES[role].h}</h3>
+              <div className="role-points">
+                {ROLES[role].points.map(([t, d]) => (
+                  <div className="role-point" key={t}>
+                    <span className="role-ico"><CircleCheck size={18} /></span>
+                    <div>
+                      <b>{t}</b>
+                      <p>{d}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="role-media">
+              <div className="audit-top">
+                <span className="mono-num" style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
+                  {ROLES[role].key} · panel
+                </span>
+                <span className="pill" style={{ padding: "3px 9px", fontSize: 11 }}>
+                  Canlı
+                </span>
+              </div>
+              <div className="crit" style={{ gap: 12, marginTop: 14 }}>
+                {[
+                  ["Karşılama", 92, "var(--score-high)"],
+                  ["İhtiyaç analizi", 80, "var(--score-high)"],
+                  ["İtiraz karşılama", 61, "var(--score-mid)"],
+                  ["Kapanış", 74, "var(--score-mid)"],
+                ].map(([l, s, c]) => (
+                  <div className="crit-row" key={l as string}>
+                    <div className="t">
+                      {l} <b>{s}</b>
+                    </div>
+                    <div className="bar">
+                      <i style={{ width: `${s}%`, background: c as string }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* METRICS BAND */}
       <section className="metrics" id="metrics">
         <div className="wrap">
@@ -638,32 +826,46 @@ export function LandingContent() {
                   Mystery<span style={{ color: "var(--primary)" }}>Voice</span>
                 </span>
               </Link>
-              <p>AI gizli müşteri aramalarıyla satış ekibinizi test eden ve puanlayan denetim platformu.</p>
+              <p>AI gizli müşteri aramalarıyla satış ve destek ekibinizi test eden, puanlayan çok-markalı denetim platformu.</p>
+              <div className="foot-trust">
+                <span className="pill">KVKK</span>
+                <span className="pill">GDPR</span>
+                <span className="pill">Şifreli</span>
+              </div>
             </div>
             <div className="foot-col">
               <h4>Ürün</h4>
-              <a href="#nasil">Özellikler</a>
-              <a href="#nasil">Senaryolar</a>
-              <a href="#metrics">Puanlama</a>
-              <a href="#metrics">Fiyatlandırma</a>
+              <a href="#nasil">Gizli Müşteri Denetimi</a>
+              <a href="#nasil">Otomatik Puanlama</a>
+              <a href="#nasil">Rapor & Koçluk</a>
+              <Link href="/fiyatlandirma">Fiyatlandırma</Link>
+            </div>
+            <div className="foot-col">
+              <h4>Kullanım Alanları</h4>
+              <a href="#nasil">Satış Ekibi Denetimi</a>
+              <a href="#nasil">Müşteri Hizmetleri QA</a>
+              <a href="#nasil">Onboarding & Sertifikasyon</a>
+              <a href="#nasil">İşe Alım Değerlendirme</a>
+            </div>
+            <div className="foot-col">
+              <h4>Sektörler</h4>
+              <a href="#nasil">Lojistik & Nakliye</a>
+              <a href="#nasil">B2B SaaS</a>
+              <a href="#nasil">Çağrı Merkezleri</a>
+              <a href="#nasil">Finans & Danışmanlık</a>
             </div>
             <div className="foot-col">
               <h4>Şirket</h4>
               <Link href="/hakkimizda">Hakkımızda</Link>
               <Link href="/iletisim">İletişim</Link>
-              <a href="#nasil">Nasıl çalışır</a>
+              <Link href="/blog">Blog</Link>
+              <a href="#faq">SSS</a>
             </div>
             <div className="foot-col">
               <h4>Yasal</h4>
               <Link href="/kvkk">KVKK</Link>
               <Link href="/gizlilik">Gizlilik</Link>
               <Link href="/kullanim-sartlari">Kullanım Şartları</Link>
-            </div>
-            <div className="foot-col">
-              <h4>Kaynaklar</h4>
-              <Link href="/blog">Blog</Link>
-              <a href="#metrics">Fiyatlandırma</a>
-              <a href="#faq">SSS</a>
             </div>
           </div>
           <div className="foot-bottom">
