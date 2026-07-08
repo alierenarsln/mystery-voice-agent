@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
+import { POSTS } from "@/lib/blog";
 import {
   ShieldCheck,
   Lock,
@@ -62,29 +63,6 @@ const FAQ = [
   },
 ];
 
-const BLOG = [
-  {
-    tag: "Rehber",
-    read: "6 dk",
-    title: "Gizli müşteri araması nasıl kurgulanır?",
-    excerpt:
-      "Etkili bir gizli müşteri senaryosunun anatomisi: persona, hedef, açılış cümlesi ve itiraz setini adım adım kurun.",
-  },
-  {
-    tag: "Kalite",
-    read: "4 dk",
-    title: "Satış çağrısını puanlayan 6 kriter",
-    excerpt:
-      "Karşılamadan kapanışa kadar hangi kriterler ölçülmeli, ağırlıklar nasıl belirlenir ve red flag nedir?",
-  },
-  {
-    tag: "Vaka",
-    read: "5 dk",
-    title: "Çok markalı ekiplerde denetimi ölçeklemek",
-    excerpt:
-      "Tek panelden birden fazla marka ve ekibi yönetirken tutarlı, tekrarlanabilir skorları nasıl korursunuz?",
-  },
-];
 
 export function LandingContent() {
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -610,11 +588,11 @@ export function LandingContent() {
             <p className="lead">Gizli müşteri, çağrı denetimi ve satış koçluğu üzerine kısa rehberler.</p>
           </div>
           <div className="blog-grid">
-            {BLOG.map((p, i) => (
-              <a
+            {POSTS.map((p, i) => (
+              <Link
                 className={`post reveal${i ? ` d${i}` : ""}`}
-                href="#cta"
-                key={p.title}
+                href={`/blog/${p.slug}`}
+                key={p.slug}
               >
                 <div className="post-thumb" aria-hidden="true">
                   <FileText size={22} />
@@ -630,7 +608,7 @@ export function LandingContent() {
                     Devamını oku <ChevronRight size={15} />
                   </span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -671,20 +649,20 @@ export function LandingContent() {
             </div>
             <div className="foot-col">
               <h4>Şirket</h4>
-              <a href="#">Hakkımızda</a>
-              <a href="#">Kariyer</a>
-              <a href="#">İletişim</a>
+              <Link href="/hakkimizda">Hakkımızda</Link>
+              <Link href="/iletisim">İletişim</Link>
+              <a href="#nasil">Nasıl çalışır</a>
             </div>
             <div className="foot-col">
               <h4>Yasal</h4>
-              <a href="#">KVKK</a>
-              <a href="#">Gizlilik</a>
-              <a href="#">Kullanım Şartları</a>
+              <Link href="/kvkk">KVKK</Link>
+              <Link href="/gizlilik">Gizlilik</Link>
+              <Link href="/kullanim-sartlari">Kullanım Şartları</Link>
             </div>
             <div className="foot-col">
               <h4>Kaynaklar</h4>
-              <a href="#blog">Blog</a>
-              <a href="#nasil">Dokümanlar</a>
+              <Link href="/blog">Blog</Link>
+              <a href="#metrics">Fiyatlandırma</a>
               <a href="#faq">SSS</a>
             </div>
           </div>
@@ -697,7 +675,7 @@ export function LandingContent() {
               <a href="#" aria-label="X">
                 <Send size={16} />
               </a>
-              <a href="#" aria-label="E-posta">
+              <a href="mailto:hello@mysteryvoice.app" aria-label="E-posta">
                 <Mail size={16} />
               </a>
             </div>

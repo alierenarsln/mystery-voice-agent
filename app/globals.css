@@ -865,6 +865,111 @@
   color: var(--primary);
 }
 
+/* Content pages (blog post / legal / about) */
+.mv-landing .content-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--surface-card) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.mv-landing .content-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.mv-landing .content-wrap {
+  padding-top: 56px;
+  padding-bottom: 72px;
+  max-width: 760px;
+}
+.mv-landing .content-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 28px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+.mv-landing .content-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+.mv-landing .content-updated {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.mv-landing .content-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mv-landing .content-prose h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  margin-top: 18px;
+}
+.mv-landing .content-prose p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+.mv-landing .content-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 4px;
+  list-style: none;
+}
+.mv-landing .content-prose li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.mv-landing .content-prose li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.mv-landing .content-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.mv-landing .content-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.mv-landing .content-foot-links a {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.mv-landing .content-foot-links a:hover {
+  color: var(--foreground);
+}
+
 /* Feature blocks */
 .mv-landing .feature {
   display: grid;
