@@ -89,15 +89,7 @@ export async function POST(request: NextRequest) {
       : "";
     const note = data.note ? ` Note: ${data.note}` : "";
     return say(`For BL ${data.bl_number}: ${base}${dest}${eta}${cert}${note}`);
-  } catch (e) {
-    // TEMP debug: with ?debug=1 return the real error to diagnose env issues.
-    if (new URL(request.url).searchParams.get("debug") === "1") {
-      const msg = e instanceof Error ? e.message : String(e);
-      return say(
-        `DEBUG hasKey=${!!process.env.SUPABASE_SERVICE_KEY} hasUrl=${!!process.env
-          .NEXT_PUBLIC_SUPABASE_URL} err=${msg}`
-      );
-    }
+  } catch {
     return say(
       "I'm having trouble reaching the system right now — let me connect you with our team to check the status."
     );
