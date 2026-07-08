@@ -30,20 +30,46 @@ type FullCall = Omit<Call, "target" | "scenario" | "audit"> & {
   audits: Audit[] | null;
 };
 
+// The AI plays the mystery shopper (customer); the human is the sales rep.
+// Handle both the Vapi convention (AI:/Assistant: vs User:) and Turkish/English
+// transcripts (Müşteri:/Customer: vs Temsilci:/Rep:).
+const SHOPPER_SPEAKERS = new Set([
+  "ai",
+  "assistant",
+  "bot",
+  "shopper",
+  "müşteri",
+  "musteri",
+  "customer",
+  "caller",
+]);
+
 function parseTranscript(transcript: string): TranscriptLine[] {
-  const agentSpeakers = ["ai", "assistant", "bot", "agent"];
-  return transcript
+  const lines = transcript
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const m = line.match(/^([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*:\s*(.*)$/);
-      const who = (m?.[1] ?? "").toLowerCase();
-      const text = m ? m[2] : line;
-      // AI/assistant = gizli müşteri (shopper); everyone else = temsilci (rep).
-      const role: TranscriptLine["role"] = agentSpeakers.includes(who) ? "shopper" : "rep";
-      return { role, text };
-    });
+    .filter(Boolean);
+
+  // Detect whether the transcript labels speakers at all. If a line has no
+  // "Speaker:" prefix, alternate roles starting from the shopper (AI dialed).
+  let sawLabel = false;
+  let last: TranscriptLine["role"] = "rep";
+
+  return lines.map((line) => {
+    const m = line.match(/^([A-Za-zÇĞİÖŞÜçğıöşü ]+?)\s*:\s*(.*)$/);
+    if (m && m[2] !== undefined) {
+      sawLabel = true;
+      const who = m[1].trim().toLowerCase();
+      const role: TranscriptLine["role"] = SHOPPER_SPEAKERS.has(who) ? "shopper" : "rep";
+      last = role;
+      return { role, text: m[2] };
+    }
+    // No label: if the transcript uses labels elsewhere, attribute to the last
+    // speaker (continuation); otherwise alternate.
+    const role: TranscriptLine["role"] = sawLabel ? last : last === "rep" ? "shopper" : "rep";
+    last = role;
+    return { role, text: line };
+  });
 }
 
 export default function CallDetailPage() {
