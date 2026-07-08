@@ -14,6 +14,7 @@ import {
   Phone,
   Users,
   ChevronDown,
+  ChevronRight,
   Share2,
   Send,
   Mail,
@@ -58,6 +59,30 @@ const FAQ = [
   {
     q: "Ayda kaç arama yapılıyor?",
     a: "Hedef başına ayda tipik olarak 2-3 rastgele arama planlanır; planı ekip büyüklüğünüze ve denetim sıklığınıza göre ayarlayabilirsiniz.",
+  },
+];
+
+const BLOG = [
+  {
+    tag: "Rehber",
+    read: "6 dk",
+    title: "Gizli müşteri araması nasıl kurgulanır?",
+    excerpt:
+      "Etkili bir gizli müşteri senaryosunun anatomisi: persona, hedef, açılış cümlesi ve itiraz setini adım adım kurun.",
+  },
+  {
+    tag: "Kalite",
+    read: "4 dk",
+    title: "Satış çağrısını puanlayan 6 kriter",
+    excerpt:
+      "Karşılamadan kapanışa kadar hangi kriterler ölçülmeli, ağırlıklar nasıl belirlenir ve red flag nedir?",
+  },
+  {
+    tag: "Vaka",
+    read: "5 dk",
+    title: "Çok markalı ekiplerde denetimi ölçeklemek",
+    excerpt:
+      "Tek panelden birden fazla marka ve ekibi yönetirken tutarlı, tekrarlanabilir skorları nasıl korursunuz?",
   },
 ];
 
@@ -192,6 +217,7 @@ export function LandingContent() {
             <a href="#nasil">Ürün</a>
             <a href="#nasil">Nasıl çalışır</a>
             <a href="#metrics">Fiyatlandırma</a>
+            <a href="#blog">Blog</a>
             <a href="#faq">SSS</a>
           </nav>
           <div className="nav-right">
@@ -575,6 +601,41 @@ export function LandingContent() {
         </div>
       </section>
 
+      {/* BLOG */}
+      <section id="blog">
+        <div className="wrap">
+          <div className="sec-head center reveal">
+            <span className="eyebrow">Blog</span>
+            <h2 className="h2">Satış kalitesi üzerine yazılar</h2>
+            <p className="lead">Gizli müşteri, çağrı denetimi ve satış koçluğu üzerine kısa rehberler.</p>
+          </div>
+          <div className="blog-grid">
+            {BLOG.map((p, i) => (
+              <a
+                className={`post reveal${i ? ` d${i}` : ""}`}
+                href="#cta"
+                key={p.title}
+              >
+                <div className="post-thumb" aria-hidden="true">
+                  <FileText size={22} />
+                </div>
+                <div className="post-body">
+                  <div className="post-meta">
+                    <span className="pill">{p.tag}</span>
+                    <span>{p.read} okuma</span>
+                  </div>
+                  <h3>{p.title}</h3>
+                  <p>{p.excerpt}</p>
+                  <span className="post-more">
+                    Devamını oku <ChevronRight size={15} />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CLOSING CTA */}
       <section className="cta-band" id="cta">
         <div className="wrap reveal">
@@ -622,8 +683,8 @@ export function LandingContent() {
             </div>
             <div className="foot-col">
               <h4>Kaynaklar</h4>
-              <a href="#">Blog</a>
-              <a href="#">Dokümanlar</a>
+              <a href="#blog">Blog</a>
+              <a href="#nasil">Dokümanlar</a>
               <a href="#faq">SSS</a>
             </div>
           </div>
