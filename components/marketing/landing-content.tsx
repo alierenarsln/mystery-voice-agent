@@ -141,6 +141,32 @@ export function LandingContent() {
   const [mega, setMega] = React.useState(false);
   const [role, setRole] = React.useState(0);
 
+  // Demo request form
+  const [demo, setDemo] = React.useState({ name: "", email: "", company: "", phone: "", message: "", website: "" });
+  const [demoBusy, setDemoBusy] = React.useState(false);
+  const [demoDone, setDemoDone] = React.useState(false);
+  const [demoErr, setDemoErr] = React.useState("");
+
+  async function submitDemo(e: React.FormEvent) {
+    e.preventDefault();
+    setDemoBusy(true);
+    setDemoErr("");
+    try {
+      const res = await fetch("/api/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(demo),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "Bir hata oluştu");
+      setDemoDone(true);
+    } catch (err) {
+      setDemoErr(err instanceof Error ? err.message : "Bir hata oluştu");
+    } finally {
+      setDemoBusy(false);
+    }
+  }
+
   // Reflect auth in the nav: signed-in visitors see "Panele git" → /app.
   React.useEffect(() => {
     createSupabaseBrowserClient()
@@ -803,16 +829,65 @@ export function LandingContent() {
         </div>
       </section>
 
-      {/* CLOSING CTA */}
+      {/* CLOSING CTA — Demo İste form */}
       <section className="cta-band" id="cta">
         <div className="wrap reveal">
           <h2 className="h2">Ekibinizin gerçek performansını görün</h2>
           <p className="lead">
             15 dakikalık bir demo ile Mystery Voice’un aramaları nasıl puanladığını canlı izleyin.
           </p>
-          <Link className="btn btn-primary" href="/login" style={{ height: 48, padding: "0 26px", fontSize: 16 }}>
-            Demo İste
-          </Link>
+
+          <div className="demo-card">
+            {demoDone ? (
+              <div className="demo-done">
+                <span className="demo-check">✓</span>
+                <h3>Talebiniz alındı</h3>
+                <p>Ekibimiz en kısa sürede sizinle demo için iletişime geçecek. Teşekkürler!</p>
+              </div>
+            ) : (
+              <form className="demo-form" onSubmit={submitDemo}>
+                <div className="demo-row">
+                  <div className="demo-field">
+                    <label>Ad Soyad</label>
+                    <input value={demo.name} onChange={(e) => setDemo({ ...demo, name: e.target.value })} placeholder="Adınız" />
+                  </div>
+                  <div className="demo-field">
+                    <label>İş e-postası *</label>
+                    <input type="email" required value={demo.email} onChange={(e) => setDemo({ ...demo, email: e.target.value })} placeholder="siz@firma.com" />
+                  </div>
+                </div>
+                <div className="demo-row">
+                  <div className="demo-field">
+                    <label>Şirket</label>
+                    <input value={demo.company} onChange={(e) => setDemo({ ...demo, company: e.target.value })} placeholder="Şirket adı" />
+                  </div>
+                  <div className="demo-field">
+                    <label>Telefon</label>
+                    <input type="tel" value={demo.phone} onChange={(e) => setDemo({ ...demo, phone: e.target.value })} placeholder="+90 5xx xxx xx xx" />
+                  </div>
+                </div>
+                <div className="demo-field">
+                  <label>Mesaj (opsiyonel)</label>
+                  <textarea rows={3} value={demo.message} onChange={(e) => setDemo({ ...demo, message: e.target.value })} placeholder="İhtiyacınızı kısaca yazın" />
+                </div>
+                {/* honeypot */}
+                <input
+                  value={demo.website}
+                  onChange={(e) => setDemo({ ...demo, website: e.target.value })}
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }}
+                />
+                {demoErr && <p className="demo-err">{demoErr}</p>}
+                <button className="btn btn-primary" type="submit" disabled={demoBusy} style={{ height: 48, fontSize: 16, justifyContent: "center" }}>
+                  {demoBusy ? "Gönderiliyor…" : "Demo İste"}
+                </button>
+                <p className="demo-note">Kredi kartı gerekmez. Bilgileriniz KVKK’ya uygun işlenir.</p>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
