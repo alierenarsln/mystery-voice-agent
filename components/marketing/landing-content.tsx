@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { createSupabaseBrowserClient } from "@/lib/supabase";
 import {
   ShieldCheck,
   Lock,
@@ -64,6 +65,15 @@ export function LandingContent() {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const navRef = React.useRef<HTMLElement>(null);
   const [open, setOpen] = React.useState(0);
+  const [signedIn, setSignedIn] = React.useState(false);
+
+  // Reflect auth in the nav: signed-in visitors see "Panele git" → /app.
+  React.useEffect(() => {
+    createSupabaseBrowserClient()
+      .auth.getSession()
+      .then(({ data }) => setSignedIn(!!data.session))
+      .catch(() => {});
+  }, []);
 
   // Deterministic hero waveform heights (SSR-safe).
   // Integer heights → identical string on server & client (no hydration mismatch).
@@ -185,8 +195,8 @@ export function LandingContent() {
             <a href="#faq">SSS</a>
           </nav>
           <div className="nav-right">
-            <Link className="login" href="/login">
-              Giriş
+            <Link className="login" href={signedIn ? "/app" : "/login"}>
+              {signedIn ? "Panele git" : "Giriş"}
             </Link>
             <a className="btn btn-primary btn-sm" href="#cta">
               Demo İste
