@@ -1082,6 +1082,13 @@
   color: var(--muted-foreground);
   line-height: 1.5;
 }
+.mv-landing .mega-promo .btn-primary {
+  background: var(--navy-700);
+  color: #fff;
+}
+.mv-landing .mega-promo .btn-primary:hover {
+  background: var(--navy-800, var(--navy-700));
+}
 
 /* Roles section */
 .mv-landing .role-tabs {
