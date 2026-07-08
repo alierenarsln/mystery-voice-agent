@@ -822,12 +822,27 @@
   box-shadow: var(--shadow-md);
 }
 .mv-landing .post-thumb {
-  height: 116px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 120px;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--accent), var(--surface-page));
   color: var(--primary);
+}
+.mv-landing .post-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+.mv-landing .post-banner {
+  height: 200px;
+  margin-bottom: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent), var(--surface-page));
+  color: var(--primary);
+}
+.mv-landing .post-banner svg {
+  width: 100%;
+  height: 100%;
 }
 .mv-landing .post-body {
   display: flex;

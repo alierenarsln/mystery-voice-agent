@@ -1,4 +1,5 @@
 import type { Block } from "@/components/marketing/content-shell";
+import type { PostArtKind } from "@/components/marketing/post-art";
 
 export interface BlogPost {
   slug: string;
@@ -7,6 +8,7 @@ export interface BlogPost {
   date: string; // gösterim için sabit metin (Date.now yok, SSR-güvenli)
   title: string;
   excerpt: string;
+  art: PostArtKind;
   blocks: Block[];
 }
 
@@ -19,6 +21,7 @@ export const POSTS: BlogPost[] = [
     title: "Gizli müşteri araması nasıl kurgulanır?",
     excerpt:
       "Etkili bir gizli müşteri senaryosunun anatomisi: persona, hedef, açılış cümlesi ve itiraz setini adım adım kurun.",
+    art: "scenario",
     blocks: [
       {
         p: "İyi bir gizli müşteri araması şansa bırakılmaz; kurgulanır. Amacı net olmayan bir çağrı, ekibin gerçek performansı hakkında da net bir şey söylemez. Bu yazıda, tekrarlanabilir ve adil sonuç veren bir senaryonun dört temel bileşenini ele alıyoruz.",
@@ -58,6 +61,7 @@ export const POSTS: BlogPost[] = [
     title: "Satış çağrısını puanlayan 6 kriter",
     excerpt:
       "Karşılamadan kapanışa kadar hangi kriterler ölçülmeli, ağırlıklar nasıl belirlenir ve red flag nedir?",
+    art: "scoring",
     blocks: [
       {
         p: "Tutarlı bir denetim, tutarlı bir rubric ister. Mystery Voice, her aramayı altı temel kriter üzerinden puanlar. Ağırlıklar denetim hedefinize göre değişir, ama kriterlerin kendisi satış görüşmesinin doğal akışını izler.",
@@ -91,6 +95,7 @@ export const POSTS: BlogPost[] = [
     title: "Çok markalı ekiplerde denetimi ölçeklemek",
     excerpt:
       "Tek panelden birden fazla marka ve ekibi yönetirken tutarlı, tekrarlanabilir skorları nasıl korursunuz?",
+    art: "scale",
     blocks: [
       {
         p: "Tek bir ekip denetlemek kolaydır; sorun ölçeklendiğinde başlar. Farklı markalar, farklı diller ve farklı satış hunileriyle çalışan ekipleri tek panelden denetlerken en büyük risk tutarsızlıktır: aynı davranış bir markada geçer, diğerinde kalır.",

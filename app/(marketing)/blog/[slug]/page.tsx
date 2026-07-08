@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ContentShell, Prose } from "@/components/marketing/content-shell";
+import { PostArt } from "@/components/marketing/post-art";
 import { POSTS, getPost } from "@/lib/blog";
 
 export function generateStaticParams() {
@@ -28,6 +29,10 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       title={post.title}
       subtitle={post.excerpt}
     >
+      <div className="post-banner" aria-hidden="true">
+        <PostArt kind={post.art} />
+      </div>
+
       <article className="content-article">
         <Prose blocks={post.blocks} />
       </article>

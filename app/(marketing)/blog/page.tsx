@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FileText, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ContentShell } from "@/components/marketing/content-shell";
+import { PostArt } from "@/components/marketing/post-art";
 import { POSTS } from "@/lib/blog";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function BlogIndexPage() {
         {POSTS.map((p) => (
           <Link className="post" href={`/blog/${p.slug}`} key={p.slug}>
             <div className="post-thumb" aria-hidden="true">
-              <FileText size={22} />
+              <PostArt kind={p.art} />
             </div>
             <div className="post-body">
               <div className="post-meta">

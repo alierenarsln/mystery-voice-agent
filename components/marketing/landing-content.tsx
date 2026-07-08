@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { POSTS } from "@/lib/blog";
+import { PostArt } from "@/components/marketing/post-art";
 import {
   ShieldCheck,
   Lock,
@@ -783,7 +784,7 @@ export function LandingContent() {
                 key={p.slug}
               >
                 <div className="post-thumb" aria-hidden="true">
-                  <FileText size={22} />
+                  <PostArt kind={p.art} />
                 </div>
                 <div className="post-body">
                   <div className="post-meta">
