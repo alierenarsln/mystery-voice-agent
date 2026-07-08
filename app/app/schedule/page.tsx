@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { useLang } from "@/components/providers";
 import { t } from "@/lib/i18n";
@@ -22,18 +21,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Call } from "@/lib/types";
-import { CalendarClock, ChevronRight, Plus } from "lucide-react";
+import { CalendarClock, Plus, Pencil, Trash2, Phone } from "lucide-react";
+import Link from "next/link";
 
 type Row = Omit<Call, "target" | "scenario" | "audit"> & {
   target: { brand: string; phone_e164: string } | null;
   scenario: { name: string } | null;
 };
+type Target = { id: string; brand: string; phone_e164: string };
 
 const PENDING = ["scheduled", "queued", "in-progress"];
 
-// Local datetime-local default: +1 hour, rounded, as "YYYY-MM-DDTHH:mm".
 function defaultWhen(): string {
   const d = new Date(Date.now() + 60 * 60 * 1000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function toLocalInput(iso: string | null): string {
+  if (!iso) return defaultWhen();
+  const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -42,11 +48,12 @@ export default function SchedulePage() {
   const { lang } = useLang();
   const supabase = React.useMemo(() => createSupabaseBrowserClient(), []);
   const [rows, setRows] = React.useState<Row[]>([]);
-  const [targets, setTargets] = React.useState<{ id: string; brand: string }[]>([]);
+  const [targets, setTargets] = React.useState<Target[]>([]);
   const [scenarios, setScenarios] = React.useState<{ id: string; name: string }[]>([]);
   const [state, setState] = React.useState<"loading" | "ready" | "empty" | "error">("loading");
 
   const [open, setOpen] = React.useState(false);
+  const [editId, setEditId] = React.useState<string | null>(null);
   const [targetId, setTargetId] = React.useState("");
   const [scenarioId, setScenarioId] = React.useState("");
   const [when, setWhen] = React.useState("");
@@ -62,15 +69,14 @@ export default function SchedulePage() {
           .in("status", PENDING)
           .order("scheduled_at", { ascending: true })
           .limit(100),
-        supabase.from("targets").select("id, brand").eq("active", true).order("brand"),
+        supabase.from("targets").select("id, brand, phone_e164").eq("active", true).order("brand"),
         supabase.from("scenarios").select("id, name").order("name"),
       ]);
       if (callsRes.error) throw callsRes.error;
-      const list = (callsRes.data as Row[]) ?? [];
-      setRows(list);
-      setTargets((tRes.data as { id: string; brand: string }[]) ?? []);
+      setRows((callsRes.data as Row[]) ?? []);
+      setTargets((tRes.data as Target[]) ?? []);
       setScenarios((sRes.data as { id: string; name: string }[]) ?? []);
-      setState(list.length === 0 ? "empty" : "ready");
+      setState(((callsRes.data as Row[]) ?? []).length === 0 ? "empty" : "ready");
     } catch {
       setState("error");
     }
@@ -80,10 +86,22 @@ export default function SchedulePage() {
     load();
   }, [load]);
 
+  const canSchedule = targets.length > 0 && scenarios.length > 0;
+  const selectedTarget = targets.find((tg) => tg.id === targetId);
+
   function openNew() {
+    setEditId(null);
     setTargetId(targets[0]?.id ?? "");
     setScenarioId(scenarios[0]?.id ?? "");
     setWhen(defaultWhen());
+    setError("");
+    setOpen(true);
+  }
+  function openEdit(c: Row) {
+    setEditId(c.id);
+    setTargetId(c.target_id ?? "");
+    setScenarioId(c.scenario_id ?? "");
+    setWhen(toLocalInput(c.scheduled_at));
     setError("");
     setOpen(true);
   }
@@ -92,11 +110,10 @@ export default function SchedulePage() {
     setSaving(true);
     setError("");
     try {
-      const res = await fetch("/api/calls/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target_id: targetId, scenario_id: scenarioId, scheduled_at: new Date(when).toISOString() }),
-      });
+      const payload = { target_id: targetId, scenario_id: scenarioId, scheduled_at: new Date(when).toISOString() };
+      const res = editId
+        ? await fetch(`/api/calls/${editId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        : await fetch("/api/calls/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "hata");
       setOpen(false);
@@ -108,20 +125,19 @@ export default function SchedulePage() {
     }
   }
 
-  const canSchedule = targets.length > 0 && scenarios.length > 0;
+  async function cancel(c: Row) {
+    if (!confirm(lang === "tr" ? "Planlanan aramayı iptal et?" : "Cancel this scheduled call?")) return;
+    const res = await fetch(`/api/calls/${c.id}`, { method: "DELETE" });
+    if (res.ok) load();
+  }
 
   const header = (
-    <div className="flex items-center justify-between">
-      <div className="flex flex-col gap-1">
-        <h2 style={{ font: "var(--text-h2)", color: "var(--foreground)" }}>
-          {t(lang, "schedule.title")}
-        </h2>
-        <p style={{ font: "var(--text-body)", color: "var(--muted-foreground)" }}>
-          {lang === "tr"
-            ? "Gizli müşteri aramalarını ileri bir tarihe planla."
-            : "Schedule mystery-shopper calls for a future time."}
-        </p>
-      </div>
+    <div className="flex items-end justify-between gap-3">
+      <p style={{ font: "var(--text-body)", color: "var(--muted-foreground)" }}>
+        {lang === "tr"
+          ? "Gizli müşteri aramalarını ileri bir tarihe planla, düzenle veya iptal et."
+          : "Schedule, edit or cancel mystery-shopper calls."}
+      </p>
       <Button onClick={openNew} disabled={!canSchedule}>
         <Plus size={16} /> {lang === "tr" ? "Zamanlayıcı kur" : "Schedule call"}
       </Button>
@@ -138,11 +154,7 @@ export default function SchedulePage() {
             tone="empty"
             icon={<CalendarClock size={26} />}
             title={lang === "tr" ? "Önce hedef ve senaryo ekle" : "Add a target and scenario first"}
-            description={
-              lang === "tr"
-                ? "Zamanlama yapabilmek için en az bir aktif hedef ve bir senaryo gerekiyor."
-                : "You need at least one active target and one scenario to schedule."
-            }
+            description={lang === "tr" ? "Zamanlama için en az bir aktif hedef ve bir senaryo gerekiyor." : "You need at least one active target and one scenario."}
             action={
               <div className="flex gap-2">
                 <Link href="/app/targets"><Button variant="outline" size="sm">{t(lang, "nav.targets")}</Button></Link>
@@ -167,11 +179,7 @@ export default function SchedulePage() {
               icon={<CalendarClock size={26} />}
               title={t(lang, "schedule.empty.title")}
               description={t(lang, "schedule.empty.desc")}
-              action={
-                <Button onClick={openNew}>
-                  <Plus size={15} /> {lang === "tr" ? "Zamanlayıcı kur" : "Schedule call"}
-                </Button>
-              }
+              action={<Button onClick={openNew}><Plus size={15} /> {lang === "tr" ? "Zamanlayıcı kur" : "Schedule call"}</Button>}
             />
           </Panel>
         )
@@ -182,40 +190,48 @@ export default function SchedulePage() {
           bodyClassName="px-0"
         >
           <div className="flex flex-col">
-            {rows.map((c, i) => (
-              <Link
-                key={c.id}
-                href={`/app/calls/${c.id}`}
-                className="grid items-center gap-3 transition-colors hover:bg-muted"
-                style={{
-                  gridTemplateColumns: "1fr 150px 160px 100px 24px",
-                  padding: "14px 20px",
-                  borderTop: i ? "1px solid var(--border)" : "none",
-                }}
-              >
-                <div className="min-w-0">
-                  <div className="truncate" style={{ font: "var(--text-label)", color: "var(--foreground)" }}>
-                    {c.target?.brand ?? "—"}
+            {rows.map((c, i) => {
+              const editable = c.status === "scheduled" || c.status === "queued";
+              return (
+                <div
+                  key={c.id}
+                  className="grid items-center gap-3"
+                  style={{
+                    gridTemplateColumns: "1fr 150px 150px 100px 88px",
+                    padding: "14px 20px",
+                    borderTop: i ? "1px solid var(--border)" : "none",
+                  }}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate" style={{ font: "var(--text-label)", color: "var(--foreground)" }}>
+                      {c.target?.brand ?? "—"}
+                    </div>
+                    <div className="truncate" style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+                      {c.scenario?.name ?? "—"}
+                    </div>
                   </div>
-                  <div className="truncate" style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
-                    {c.scenario?.name ?? "—"}
-                  </div>
+                  <span className="truncate inline-flex items-center gap-1.5" style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--muted-foreground)" }}>
+                    <Phone size={13} /> {c.target?.phone_e164 ?? "—"}
+                  </span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted-foreground)" }}>
+                    {formatDate(c.scheduled_at ?? c.created_at, lang === "tr" ? "tr-TR" : "en-US")}
+                  </span>
+                  <StatusBadge status={c.status} />
+                  <span className="flex justify-end gap-1">
+                    {editable && (
+                      <>
+                        <Button variant="ghost" size="icon" onClick={() => openEdit(c)} aria-label={t(lang, "common.edit")}>
+                          <Pencil size={15} />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => cancel(c)} aria-label={t(lang, "common.delete")}>
+                          <Trash2 size={15} color="var(--destructive)" />
+                        </Button>
+                      </>
+                    )}
+                  </span>
                 </div>
-                <span
-                  className="truncate"
-                  style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--muted-foreground)" }}
-                >
-                  {c.target?.phone_e164 ?? "—"}
-                </span>
-                <span
-                  style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted-foreground)" }}
-                >
-                  {formatDate(c.scheduled_at ?? c.created_at, lang === "tr" ? "tr-TR" : "en-US")}
-                </span>
-                <StatusBadge status={c.status} />
-                <ChevronRight size={16} color="var(--muted-foreground)" />
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </Panel>
       )}
@@ -224,16 +240,23 @@ export default function SchedulePage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{lang === "tr" ? "Zamanlayıcı kur" : "Schedule a call"}</DialogTitle>
+            <DialogTitle>
+              {editId ? (lang === "tr" ? "Zamanlamayı düzenle" : "Edit schedule") : lang === "tr" ? "Zamanlayıcı kur" : "Schedule a call"}
+            </DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label>{lang === "tr" ? "Hedef" : "Target"}</Label>
+              <Label>{lang === "tr" ? "Hedef (aranacak numara)" : "Target (number to call)"}</Label>
               <Select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
                 {targets.map((tg) => (
-                  <option key={tg.id} value={tg.id}>{tg.brand}</option>
+                  <option key={tg.id} value={tg.id}>{tg.brand} — {tg.phone_e164}</option>
                 ))}
               </Select>
+              {selectedTarget && (
+                <span className="inline-flex items-center gap-1.5" style={{ font: "var(--text-caption)", color: "var(--muted-foreground)", fontFamily: "var(--font-mono)" }}>
+                  <Phone size={12} /> {selectedTarget.phone_e164}
+                </span>
+              )}
             </div>
             <div className="grid gap-2">
               <Label>{lang === "tr" ? "Senaryo" : "Scenario"}</Label>
@@ -257,7 +280,7 @@ export default function SchedulePage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{t(lang, "common.cancel")}</Button>
             <Button onClick={save} disabled={saving || !targetId || !scenarioId || !when}>
-              {saving ? t(lang, "common.loading") : lang === "tr" ? "Planla" : "Schedule"}
+              {saving ? t(lang, "common.loading") : editId ? t(lang, "common.save") : lang === "tr" ? "Planla" : "Schedule"}
             </Button>
           </DialogFooter>
         </DialogContent>

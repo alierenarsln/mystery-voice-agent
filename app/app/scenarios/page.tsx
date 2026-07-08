@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Scenario, Language, RubricItem } from "@/lib/types";
 import { RUBRIC_KEYS } from "@/lib/types";
-import { Plus, Pencil, Trash2, ListChecks } from "lucide-react";
+import { Plus, Pencil, Trash2, ListChecks, Sparkles, Loader2 } from "lucide-react";
 
 function defaultRubric(lang: Language): RubricItem[] {
   const weights: Record<string, number> = {
@@ -79,6 +79,9 @@ export default function ScenariosPage() {
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<Draft>(emptyDraft(lang));
   const [saving, setSaving] = React.useState(false);
+  const [brief, setBrief] = React.useState("");
+  const [generating, setGenerating] = React.useState(false);
+  const [genError, setGenError] = React.useState("");
 
   const load = React.useCallback(async () => {
     try {
@@ -101,7 +104,37 @@ export default function ScenariosPage() {
 
   function openNew() {
     setDraft(emptyDraft(lang));
+    setBrief("");
+    setGenError("");
     setOpen(true);
+  }
+
+  async function generate() {
+    if (!brief.trim()) return;
+    setGenerating(true);
+    setGenError("");
+    try {
+      const res = await fetch("/api/scenarios/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief, language: draft.language }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "hata");
+      setDraft((d) => ({
+        ...d,
+        name: d.name || j.name || "",
+        persona: j.persona || "",
+        goal: j.goal || "",
+        opening_line: j.opening_line || "",
+        objections: Array.isArray(j.objections) ? j.objections.join(", ") : "",
+        must_ask: Array.isArray(j.must_ask) ? j.must_ask.join(", ") : "",
+      }));
+    } catch (e) {
+      setGenError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setGenerating(false);
+    }
   }
   function openEdit(s: Scenario) {
     setDraft({
@@ -231,6 +264,30 @@ export default function ScenariosPage() {
             <DialogTitle>{draft.id ? t(lang, "common.edit") : t(lang, "scenarios.new")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-2">
+            {/* AI prompt generator */}
+            <div className="grid gap-2 rounded-lg border p-3" style={{ background: "var(--muted)" }}>
+              <Label className="inline-flex items-center gap-1.5">
+                <Sparkles size={14} color="var(--primary)" />
+                {lang === "tr" ? "AI ile prompt oluştur" : "Generate with AI"}
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  placeholder={lang === "tr" ? "Örn: Angola'ya ECTN fiyatı soran, fiyat-odaklı ihracatçı" : "e.g. price-focused exporter asking ECTN cost to Angola"}
+                  value={brief}
+                  onChange={(e) => setBrief(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); generate(); } }}
+                />
+                <Button type="button" variant="outline" onClick={generate} disabled={generating || !brief.trim()}>
+                  {generating ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+                  {generating ? (lang === "tr" ? "Üretiliyor…" : "Generating…") : lang === "tr" ? "Oluştur" : "Generate"}
+                </Button>
+              </div>
+              {genError && <p className="text-xs" style={{ color: "var(--destructive)" }}>{genError}</p>}
+              <p style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+                {lang === "tr" ? "Kısa bir tarif yaz; aşağıdaki alanları AI doldursun, sonra düzenle." : "Describe it briefly; AI fills the fields below, then edit."}
+              </p>
+            </div>
+
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-2 grid gap-2">
                 <Label>{t(lang, "targets.brand")}</Label>
