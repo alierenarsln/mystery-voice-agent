@@ -8,7 +8,7 @@ import { RUBRIC_KEYS } from "./types";
 import { RUBRIC_LABELS } from "./i18n";
 
 const OPENROUTER_MODEL =
-  process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
+  process.env.OPENROUTER_MODEL || "anthropic/claude-sonnet-4.5";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export interface AuditResult {
