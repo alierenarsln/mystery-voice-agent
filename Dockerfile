@@ -45,3 +45,4 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 
 # build: force fresh image (coolify was reusing a stale cached image by git-sha)
+# cache-bust 2026-07-08: coolify served pre-32cbe0d code under c81ab09 tag; new SHA forces real rebuild
