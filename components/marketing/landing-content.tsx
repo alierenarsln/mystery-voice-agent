@@ -18,7 +18,7 @@ import {
   Mail,
 } from "lucide-react";
 
-const BRANDS = ["scktr", "globalctn", "getctn", "itrdubai", "verimore"];
+const BRANDS = ["scktr", "globalctn", "getctn", "itrdubai"];
 
 function BrandMark() {
   return (
