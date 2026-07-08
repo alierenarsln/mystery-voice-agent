@@ -78,3 +78,63 @@ export async function getVapiCall(vapiCallId: string): Promise<VapiCallResult> {
   }
   return (await res.json()) as VapiCallResult;
 }
+
+export interface VapiAssistant {
+  id: string;
+  name?: string;
+  firstMessage?: string;
+  model?: {
+    provider?: string;
+    model?: string;
+    messages?: { role: string; content: string }[];
+  };
+  [k: string]: unknown;
+}
+
+/** Read a Vapi assistant (used to pull its live system prompt into the editor). */
+export async function getVapiAssistant(assistantId: string): Promise<VapiAssistant> {
+  const res = await fetch(`${VAPI_BASE}/assistant/${assistantId}`, {
+    headers: vapiHeaders(),
+  });
+  if (!res.ok) {
+    throw new Error(`Vapi getAssistant failed (${res.status})`);
+  }
+  return (await res.json()) as VapiAssistant;
+}
+
+/**
+ * Push the edited system prompt + first message to a Vapi assistant. We fetch
+ * the current model block first and only replace the system message, so we
+ * don't clobber the provider/model/tools already configured on the assistant.
+ */
+export async function updateVapiAssistant(
+  assistantId: string,
+  patch: { systemPrompt?: string | null; firstMessage?: string | null }
+): Promise<VapiAssistant> {
+  const current = await getVapiAssistant(assistantId);
+  const body: Record<string, unknown> = {};
+
+  if (patch.firstMessage != null) body.firstMessage = patch.firstMessage;
+
+  if (patch.systemPrompt != null) {
+    const model = current.model ?? {};
+    const messages = Array.isArray(model.messages) ? [...model.messages] : [];
+    const sysIdx = messages.findIndex((m) => m.role === "system");
+    if (sysIdx >= 0) messages[sysIdx] = { role: "system", content: patch.systemPrompt };
+    else messages.unshift({ role: "system", content: patch.systemPrompt });
+    body.model = { ...model, messages };
+  }
+
+  if (Object.keys(body).length === 0) return current;
+
+  const res = await fetch(`${VAPI_BASE}/assistant/${assistantId}`, {
+    method: "PATCH",
+    headers: vapiHeaders(),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Vapi updateAssistant failed (${res.status}): ${detail}`);
+  }
+  return (await res.json()) as VapiAssistant;
+}

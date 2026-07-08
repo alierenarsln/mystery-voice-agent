@@ -16,11 +16,7 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
     }
-    // TEMP debug: surface the real exchange error in the URL to diagnose.
-    return NextResponse.redirect(
-      `${origin}/login?error=auth&reason=${encodeURIComponent(error.message)}`
-    );
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth&reason=nocode`);
+  return NextResponse.redirect(`${origin}/login?error=auth`);
 }

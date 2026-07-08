@@ -9,16 +9,19 @@ import { t, type DictKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
+  Boxes,
   Users,
   ListChecks,
   CalendarClock,
   Sun,
   Moon,
   LogOut,
+  ExternalLink,
 } from "lucide-react";
 
 const nav = [
   { href: "/app", key: "nav.overview" as DictKey, icon: LayoutDashboard },
+  { href: "/app/agents", key: "nav.agents" as DictKey, icon: Boxes },
   { href: "/app/targets", key: "nav.targets" as DictKey, icon: Users },
   { href: "/app/scenarios", key: "nav.scenarios" as DictKey, icon: ListChecks },
   { href: "/app/schedule", key: "nav.schedule" as DictKey, icon: CalendarClock },
@@ -92,7 +95,12 @@ export function DashboardShell({
           borderRight: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        <div className="flex items-center gap-2.5" style={{ padding: "4px 8px 18px" }}>
+        <Link
+          href="/"
+          className="flex items-center gap-2.5"
+          style={{ padding: "4px 8px 18px" }}
+          title={t(lang, "nav.backToSite")}
+        >
           <LogoMark />
           <span
             style={{
@@ -105,7 +113,7 @@ export function DashboardShell({
           >
             Mystery<span style={{ color: "var(--blue-500)" }}>Voice</span>
           </span>
-        </div>
+        </Link>
 
         {nav.map((n) => {
           const on = isActive(pathname, n.href);
@@ -130,7 +138,21 @@ export function DashboardShell({
           );
         })}
 
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-md transition-colors"
+            style={{
+              padding: "8px 12px",
+              fontFamily: "var(--font-sans)",
+              fontSize: 13,
+              fontWeight: 500,
+              color: "var(--sidebar-foreground)",
+            }}
+          >
+            <ExternalLink size={15} />
+            {t(lang, "nav.backToSite")}
+          </Link>
           <div
             style={{
               padding: 12,

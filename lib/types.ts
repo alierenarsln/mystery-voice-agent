@@ -100,3 +100,29 @@ export interface Profile {
   role: string;
   org_id: string | null;
 }
+
+// ── Voice-agent product catalog (0003_agents.sql) ──────────────────────────
+export type AgentCategory = "internal" | "sellable";
+export type AgentStatus = "live" | "draft" | "planned";
+export type AgentDirection = "inbound" | "outbound";
+export type AgentLanguage = "tr" | "en" | "both";
+
+export interface Agent {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  category: AgentCategory;
+  status: AgentStatus;
+  direction: AgentDirection;
+  language: AgentLanguage;
+  vapi_assistant_id: string | null;
+  phone_number_id: string | null;
+  first_message: string | null;
+  system_prompt: string | null;
+  knowledge_base: string | null;
+  active: boolean;
+  org_id: string | null;
+  created_at: string;
+  updated_at: string;
+}

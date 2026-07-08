@@ -12,7 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { StateView } from "@/components/ui/state-view";
 import { Skeleton, SkeletonCard } from "@/components/ui/skeleton";
 import { ScoreTrendChart, type TrendPoint } from "@/components/score-trend-chart";
-import type { Call, Audit } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import type { Call, Audit, Agent } from "@/lib/types";
 import {
   Phone,
   Gauge,
@@ -21,6 +22,8 @@ import {
   PhoneOff,
   TriangleAlert,
   ChevronRight,
+  Boxes,
+  Settings2,
 } from "lucide-react";
 
 type CallRow = Omit<Call, "target" | "scenario" | "audit"> & {
@@ -33,13 +36,14 @@ export default function OverviewPage() {
   const { lang } = useLang();
   const [rows, setRows] = React.useState<CallRow[]>([]);
   const [activeTargets, setActiveTargets] = React.useState(0);
+  const [agents, setAgents] = React.useState<Agent[]>([]);
   const [state, setState] = React.useState<"loading" | "ready" | "empty" | "error">("loading");
 
   React.useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     (async () => {
       try {
-        const [callsRes, targetsRes] = await Promise.all([
+        const [callsRes, targetsRes, agentsRes] = await Promise.all([
           supabase
             .from("calls")
             .select(
@@ -51,11 +55,17 @@ export default function OverviewPage() {
             .from("targets")
             .select("id", { count: "exact", head: true })
             .eq("active", true),
+          supabase
+            .from("agents")
+            .select("*")
+            .order("category", { ascending: true })
+            .order("created_at", { ascending: true }),
         ]);
         if (callsRes.error) throw callsRes.error;
         const calls = (callsRes.data as CallRow[]) ?? [];
         setRows(calls);
         setActiveTargets(targetsRes.count ?? 0);
+        setAgents((agentsRes.data as Agent[]) ?? []);
         setState(calls.length === 0 ? "empty" : "ready");
       } catch {
         setState("error");
@@ -167,6 +177,72 @@ export default function OverviewPage() {
           />
         ))}
       </div>
+
+      <Panel
+        title={
+          <span className="flex items-center gap-2">
+            <Boxes size={16} /> {t(lang, "overview.agents")}
+          </span>
+        }
+        description={t(lang, "overview.agentsDesc")}
+      >
+        {agents.length === 0 ? (
+          <div className="flex items-center justify-between py-1">
+            <span style={{ font: "var(--text-body)", color: "var(--muted-foreground)" }}>
+              {t(lang, "agents.empty.desc")}
+            </span>
+            <Link href="/app/agents">
+              <Button variant="outline" size="sm">
+                <Settings2 size={15} /> {t(lang, "agents.seed")}
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {(["live", "draft", "planned"] as const).map((s) => {
+                const n = agents.filter((a) => a.status === s).length;
+                if (!n) return null;
+                const tone = s === "live" ? "success" : s === "draft" ? "warning" : "neutral";
+                return (
+                  <Badge key={s} tone={tone} dot>
+                    {n} {t(lang, `agents.status.${s}` as never)}
+                  </Badge>
+                );
+              })}
+              <span className="flex-1" />
+              <Link href="/app/agents">
+                <Button variant="ghost" size="sm">
+                  {t(lang, "nav.agents")} <ChevronRight size={15} />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {agents.slice(0, 6).map((a) => (
+                <Link
+                  key={a.id}
+                  href={`/app/agents/${a.id}`}
+                  className="flex items-center justify-between gap-2 rounded-md px-3 py-2 transition-colors hover:bg-muted"
+                  style={{ border: "1px solid var(--border)" }}
+                >
+                  <span
+                    className="truncate"
+                    style={{ font: "var(--text-label)", color: "var(--foreground)" }}
+                  >
+                    {a.name}
+                  </span>
+                  <Badge
+                    tone={a.status === "live" ? "success" : a.status === "draft" ? "warning" : "neutral"}
+                    dot
+                  >
+                    {t(lang, `agents.status.${a.status}` as never)}
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </Panel>
 
       {state === "empty" ? (
         <Panel>
