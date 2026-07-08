@@ -47,12 +47,6 @@ export default function SchedulePage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between">
-        <h2 style={{ font: "var(--text-h2)", color: "var(--foreground)" }}>
-          {t(lang, "schedule.title")}
-        </h2>
-      </div>
-
       {state === "loading" ? (
         <SkeletonCard lines={6} />
       ) : state === "error" ? (
