@@ -1,6 +1,6 @@
 // Orchestrates: load call+scenario → run LLM audit → persist. SERVER ONLY.
 import { createSupabaseAdminClient } from "./supabase-server";
-import { runAudit } from "./audit";
+import { runAudit, type AuditResult } from "./audit";
 import type { RubricItem } from "./types";
 
 export interface AuditRunOutcome {
@@ -18,7 +18,7 @@ export async function auditCallById(callId: string): Promise<AuditRunOutcome> {
 
   const { data: call, error } = await admin
     .from("calls")
-    .select("*, scenario:scenarios(*)")
+    .select("*, scenario:scenarios(*), target:targets(brand)")
     .eq("id", callId)
     .maybeSingle();
 
@@ -63,5 +63,40 @@ export async function auditCallById(callId: string): Promise<AuditRunOutcome> {
     return { ok: false, reason: insErr.message };
   }
 
+  // Fire-and-forget alert on low-scoring calls (A7). No-op unless
+  // ALERT_WEBHOOK_URL is set (e.g. a Slack incoming webhook).
+  const brand =
+    ((call as { target?: { brand?: string } }).target?.brand) ?? "bilinmeyen firma";
+  void maybeAlertLowScore(result, callId, brand);
+
   return { ok: true, auditId: inserted?.id };
+}
+
+/** POST a Slack-style alert when a mystery-shopper call scores below threshold. */
+async function maybeAlertLowScore(
+  result: AuditResult,
+  callId: string,
+  brand: string
+): Promise<void> {
+  const url = process.env.ALERT_WEBHOOK_URL;
+  if (!url) return;
+  const threshold = Number(process.env.LOW_SCORE_THRESHOLD ?? "50");
+  if (!Number.isFinite(result.overall_score) || result.overall_score >= threshold) {
+    return;
+  }
+  const flags = result.red_flags?.length
+    ? `\n🚩 ${result.red_flags.join(" · ")}`
+    : "";
+  const text =
+    `⚠️ Düşük gizli-müşteri skoru: *${result.overall_score}/100* — ${brand}` +
+    `\n${result.summary ?? ""}${flags}\ncall: ${callId}`;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+  } catch {
+    // non-fatal
+  }
 }
