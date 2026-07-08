@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-server";
+import { notifySlack } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -42,6 +43,9 @@ export async function POST(request: NextRequest) {
       source: "landing",
     });
     if (error) throw error;
+    void notifySlack(
+      `📩 *Yeni demo talebi*\n${name ?? "—"} · ${email}${company ? ` · ${company}` : ""}${phone ? ` · ${phone}` : ""}${message ? `\n> ${message}` : ""}`
+    );
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "server" }, { status: 500 });

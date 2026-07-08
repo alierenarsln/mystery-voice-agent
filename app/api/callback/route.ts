@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-server";
+import { notifySlack } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -57,6 +58,9 @@ export async function POST(request: NextRequest) {
       agent_key: "callback-widget",
     });
     if (error) throw error;
+    void notifySlack(
+      `📞 *Yeni geri-arama talebi*\n${name ?? "—"} · ${phone}${note ? `\n> ${note}` : ""}${source ? `\n_${source}_` : ""}`
+    );
     return NextResponse.json({ ok: true }, { headers: CORS });
   } catch {
     return NextResponse.json({ error: "server" }, { status: 500, headers: CORS });
