@@ -13,6 +13,7 @@ import {
   Users,
   ListChecks,
   CalendarClock,
+  PhoneIncoming,
   Sun,
   Moon,
   LogOut,
@@ -22,6 +23,7 @@ import {
 const nav = [
   { href: "/app", key: "nav.overview" as DictKey, icon: LayoutDashboard },
   { href: "/app/agents", key: "nav.agents" as DictKey, icon: Boxes },
+  { href: "/app/callbacks", key: "nav.callbacks" as DictKey, icon: PhoneIncoming },
   { href: "/app/targets", key: "nav.targets" as DictKey, icon: Users },
   { href: "/app/scenarios", key: "nav.scenarios" as DictKey, icon: ListChecks },
   { href: "/app/schedule", key: "nav.schedule" as DictKey, icon: CalendarClock },

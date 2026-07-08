@@ -5,6 +5,7 @@ export const dictionaries = {
   tr: {
     "nav.overview": "Genel Bakış",
     "nav.agents": "Ürünler",
+    "nav.callbacks": "Geri-Aramalar",
     "nav.targets": "Numaralar & Hedefler",
     "nav.scenarios": "Senaryolar",
     "nav.schedule": "Zamanlama",
@@ -118,6 +119,7 @@ export const dictionaries = {
   en: {
     "nav.overview": "Overview",
     "nav.agents": "Products",
+    "nav.callbacks": "Callbacks",
     "nav.targets": "Numbers & Targets",
     "nav.scenarios": "Scenarios",
     "nav.schedule": "Schedule",
