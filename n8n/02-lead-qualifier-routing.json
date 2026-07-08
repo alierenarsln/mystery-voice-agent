@@ -1,0 +1,110 @@
+{
+  "name": "MV — Lead Niteleme (çağrı sonrası yönlendirme)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualified",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b2000000-0001-4a00-9001-000000000001",
+      "name": "Vapi end-of-call webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 220, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = ($json.body && $json.body.message) || $json.message || {};\nif (m.type !== 'end-of-call-report') return [];\nconst transcript = (m.artifact && m.artifact.transcript) || m.transcript || '';\nconst phone = (m.call && m.call.customer && m.call.customer.number) || '';\nreturn [{ json: { transcript, phone } }];"
+      },
+      "id": "b2000000-0002-4a00-9001-000000000002",
+      "name": "Transkripti al",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 440, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'anthropic/claude-haiku-4-5-20251001', response_format: { type: 'json_object' }, temperature: 0.2, messages: [ { role: 'system', content: 'Sen bir lead niteleme sınıflandırıcısısın. Transkripte göre BANT (bütçe, yetki, ihtiyaç, zaman) değerlendir. SADECE şu JSON: {\"qualified\": <bool>, \"score\": <0-100 int>, \"reason\": <kısa string>}' }, { role: 'user', content: 'TRANSKRIPT:\\n' + ($json.transcript || '').slice(0, 12000) } ] }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0003-4a00-9001-000000000003",
+      "name": "OpenRouter nitele",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 660, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let out = { qualified: false, score: 0, reason: '' };\ntry {\n  const c = $json.choices?.[0]?.message?.content || '{}';\n  const s = c.indexOf('{'), e = c.lastIndexOf('}');\n  out = JSON.parse(c.slice(s, e + 1));\n} catch (e) {}\nout.phone = $('Transkripti al').item.json.phone;\nout.transcript = $('Transkripti al').item.json.transcript;\nreturn [{ json: out }];"
+      },
+      "id": "b2000000-0004-4a00-9001-000000000004",
+      "name": "Sonucu ayıkla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 880, 300 ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose" },
+          "combinator": "and",
+          "conditions": [
+            { "leftValue": "={{ $json.qualified }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2000000-0005-4a00-9001-000000000005",
+      "name": "Nitelikli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [ 1100, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '🔥 SICAK LEAD (' + $json.score + '/100) ' + ($json.phone||'') + '\\n' + ($json.reason||'') }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0006-4a00-9001-000000000006",
+      "name": "Satışa bildir (Slack)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1320, 220 ]
+    },
+    {
+      "parameters": {
+        "content": "## Lead Niteleme — çağrı sonrası yönlendirme\nVapi lead-qualifier asistanı (id 9c891e92-6c19-4599-ac73-661b223b6c1e) araması bitince Vapi buraya end-of-call-report POST eder.\nAkış: transkripti al → OpenRouter ile BANT niteleme → sıcaksa Slack'e bildir.\n\n**Vapi asistan → Server URL:** bu webhook'un Production URL'i.\n**n8n env:** OPENROUTER_API_KEY, SLACK_WEBHOOK_URL",
+        "height": 260,
+        "width": 380
+      },
+      "id": "b2000000-0007-4a00-9001-000000000007",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 220, 420 ]
+    }
+  ],
+  "connections": {
+    "Vapi end-of-call webhook": { "main": [ [ { "node": "Transkripti al", "type": "main", "index": 0 } ] ] },
+    "Transkripti al": { "main": [ [ { "node": "OpenRouter nitele", "type": "main", "index": 0 } ] ] },
+    "OpenRouter nitele": { "main": [ [ { "node": "Sonucu ayıkla", "type": "main", "index": 0 } ] ] },
+    "Sonucu ayıkla": { "main": [ [ { "node": "Nitelikli mi?", "type": "main", "index": 0 } ] ] },
+    "Nitelikli mi?": { "main": [ [ { "node": "Satışa bildir (Slack)", "type": "main", "index": 0 } ], [] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

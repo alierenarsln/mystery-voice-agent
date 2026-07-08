@@ -1,0 +1,65 @@
+{
+  "name": "MV — Hatırlatma / Takip (Vapi Outbound)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reminder",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "d4000000-0001-4a00-9001-000000000001",
+      "name": "Hatırlatma isteği (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 220, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nif (!b.phone) throw new Error('phone zorunlu');\nreturn [{ json: { phone: b.phone, name: b.name || '', message: b.message || 'Size bir hatırlatma için arıyoruz.' } }];"
+      },
+      "id": "d4000000-0002-4a00-9001-000000000002",
+      "name": "Girdiyi doğrula",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 440, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.VAPI_API_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ assistantId: '5768797e-caa9-4333-adab-bdc1b703ca8a', phoneNumberId: $env.VAPI_PHONE_NUMBER_ID, customer: { number: $json.phone }, assistantOverrides: { firstMessage: ($json.name ? ('Merhaba ' + $json.name + ', ') : 'Merhaba, ') + $json.message } }) }}",
+        "options": {}
+      },
+      "id": "d4000000-0003-4a00-9001-000000000003",
+      "name": "Vapi hatırlatma araması",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 660, 300 ]
+    },
+    {
+      "parameters": {
+        "content": "## Hatırlatma / Takip\nBaşka bir sistem (app / cron / CRM) bu webhook'a POST eder:\n`{ \"phone\": \"+90...\", \"name\": \"Ali\", \"message\": \"Yarın 14:00 randevunuz var.\" }`\nAkış: Vapi reminder asistanı (id 5768797e-caa9-4333-adab-bdc1b703ca8a) ile arar; mesaj firstMessage olarak override edilir.\n\n**n8n env:** VAPI_API_KEY, VAPI_PHONE_NUMBER_ID.\nTelefon (Verimor) bağlanınca çalışır.",
+        "height": 260,
+        "width": 380
+      },
+      "id": "d4000000-0004-4a00-9001-000000000004",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 220, 420 ]
+    }
+  ],
+  "connections": {
+    "Hatırlatma isteği (POST)": { "main": [ [ { "node": "Girdiyi doğrula", "type": "main", "index": 0 } ] ] },
+    "Girdiyi doğrula": { "main": [ [ { "node": "Vapi hatırlatma araması", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

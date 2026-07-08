@@ -1,0 +1,123 @@
+{
+  "name": "MV — WhatsApp Ajanı (Meta Cloud API)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c3000000-0001-4a00-9001-000000000001",
+      "name": "Meta doğrulama (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 220, 180 ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "id": "c3000000-0002-4a00-9001-000000000002",
+      "name": "Challenge döndür",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [ 460, 180 ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "c3000000-0003-4a00-9001-000000000003",
+      "name": "Gelen mesaj (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 220, 360 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $json.body?.entry?.[0]?.changes?.[0]?.value || {};\nconst msg = v.messages?.[0];\nif (!msg || msg.type !== 'text') return [];\nreturn [{ json: { from: msg.from, text: msg.text?.body || '', phoneId: v.metadata?.phone_number_id || '' } }];"
+      },
+      "id": "c3000000-0004-4a00-9001-000000000004",
+      "name": "Mesajı ayıkla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 460, 360 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'anthropic/claude-haiku-4-5-20251001', temperature: 0.3, max_tokens: 500, messages: [ { role: 'system', content: 'Sen GetCTN WhatsApp destek ajanısın. Kısa, doğru, resmi-ama-sıcak yanıt ver. Bilgi tabanı: ECTN/FERI sertifikaları düzenlenir; gerekli evrak = BL/draft BL + ticari fatura + freight invoice; ödeme = banka havalesi/SWIFT; süre otoriteye bağlı 1-2 gün; durum sorusuna \"under process\" denebilir. Bilgi tabanı dışına çıkma; emin değilsen insana aktaracağını söyle. Müşterinin dilinde yanıtla (çoğu İngilizce yazar).' }, { role: 'user', content: $json.text } ] }) }}",
+        "options": {}
+      },
+      "id": "c3000000-0005-4a00-9001-000000000005",
+      "name": "OpenRouter yanıt üret",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 680, 360 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const reply = $json.choices?.[0]?.message?.content || 'Talebinizi aldık, ekibimiz en kısa sürede dönecek.';\nreturn [{ json: { reply, from: $('Mesajı ayıkla').item.json.from, phoneId: $('Mesajı ayıkla').item.json.phoneId } }];"
+      },
+      "id": "c3000000-0006-4a00-9001-000000000006",
+      "name": "Yanıtı hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 900, 360 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v20.0/{{ $json.phoneId }}/messages",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.WHATSAPP_TOKEN }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.from, type: 'text', text: { body: $json.reply } }) }}",
+        "options": {}
+      },
+      "id": "c3000000-0007-4a00-9001-000000000007",
+      "name": "WhatsApp yanıt gönder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1120, 360 ]
+    },
+    {
+      "parameters": {
+        "content": "## WhatsApp Ajanı (Meta Cloud API)\n**Dış kurulum gerekir:** Meta WhatsApp Business (Cloud API) app + telefon numarası.\n1. Meta Developer → WhatsApp → Configuration → Webhook URL = bu akışın Production URL'i (path `whatsapp`), Verify Token = n8n env WHATSAPP_VERIFY_TOKEN.\n2. GET doğrulama akışı hub.challenge döndürür.\n3. Gelen text mesaj → OpenRouter (GetCTN KB) → Graph API ile yanıt.\n\n**n8n env:** OPENROUTER_API_KEY, WHATSAPP_TOKEN (kalıcı token), WHATSAPP_VERIFY_TOKEN.\nNot: Bu ürün Vapi kullanmaz (metin). KB'yi genişletebilirsin.",
+        "height": 320,
+        "width": 400
+      },
+      "id": "c3000000-0008-4a00-9001-000000000008",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 220, 520 ]
+    }
+  ],
+  "connections": {
+    "Meta doğrulama (GET)": { "main": [ [ { "node": "Challenge döndür", "type": "main", "index": 0 } ] ] },
+    "Gelen mesaj (POST)": { "main": [ [ { "node": "Mesajı ayıkla", "type": "main", "index": 0 } ] ] },
+    "Mesajı ayıkla": { "main": [ [ { "node": "OpenRouter yanıt üret", "type": "main", "index": 0 } ] ] },
+    "OpenRouter yanıt üret": { "main": [ [ { "node": "Yanıtı hazırla", "type": "main", "index": 0 } ] ] },
+    "Yanıtı hazırla": { "main": [ [ { "node": "WhatsApp yanıt gönder", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

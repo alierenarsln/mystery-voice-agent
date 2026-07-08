@@ -1,0 +1,100 @@
+{
+  "name": "MV — Web Geri-Arama → Vapi Outbound",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 2 } ] }
+      },
+      "id": "3f9a1a10-0001-4a00-9001-000000000001",
+      "name": "Her 2 dakikada",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [ 220, 300 ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/callback_requests?status=eq.pending&order=created_at.asc&limit=20",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "apikey", "value": "={{ $env.SUPABASE_SERVICE_KEY }}" },
+          { "name": "Authorization", "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}" }
+        ] },
+        "options": {}
+      },
+      "id": "3f9a1a10-0002-4a00-9001-000000000002",
+      "name": "Bekleyen talepler",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 440, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst rows = (items.length === 1 && Array.isArray(items[0].json)) ? items[0].json : items.map(i => i.json);\nreturn rows.map(r => ({ json: r }));"
+      },
+      "id": "3f9a1a10-0003-4a00-9001-000000000003",
+      "name": "Satırlara böl",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 660, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.VAPI_API_KEY }}" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ assistantId: '41b0cb6f-47f0-4c2f-a1d7-7a2ff256a6d6', phoneNumberId: $env.VAPI_PHONE_NUMBER_ID, customer: { number: $json.phone } }) }}",
+        "options": {}
+      },
+      "id": "3f9a1a10-0004-4a00-9001-000000000004",
+      "name": "Vapi arama başlat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 880, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/callback_requests?id=eq.{{ $('Satırlara böl').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "apikey", "value": "={{ $env.SUPABASE_SERVICE_KEY }}" },
+          { "name": "Authorization", "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'called' }) }}",
+        "options": {}
+      },
+      "id": "3f9a1a10-0005-4a00-9001-000000000005",
+      "name": "Durumu 'called' yap",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1100, 300 ]
+    },
+    {
+      "parameters": {
+        "content": "## Web Geri-Arama → Vapi\nZiyaretçi widget'tan numara bırakır → Supabase `callback_requests` (status=pending).\nBu akış her 2 dakikada pending'leri çeker, Vapi ile arar (callback-widget asistanı), status='called' yapar.\n\n**Gerekli n8n env değişkenleri:**\n- SUPABASE_URL = https://axycfzarjrqedoushzpj.supabase.co\n- SUPABASE_SERVICE_KEY = (service_role)\n- VAPI_API_KEY = (private key)\n- VAPI_PHONE_NUMBER_ID = (Verimor bağlanınca +90 numara id)\n\nTelefon (Verimor SIP) Vapi'ye bağlanınca çalışır.",
+        "height": 300,
+        "width": 380
+      },
+      "id": "3f9a1a10-0006-4a00-9001-000000000006",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 220, 420 ]
+    }
+  ],
+  "connections": {
+    "Her 2 dakikada": { "main": [ [ { "node": "Bekleyen talepler", "type": "main", "index": 0 } ] ] },
+    "Bekleyen talepler": { "main": [ [ { "node": "Satırlara böl", "type": "main", "index": 0 } ] ] },
+    "Satırlara böl": { "main": [ [ { "node": "Vapi arama başlat", "type": "main", "index": 0 } ] ] },
+    "Vapi arama başlat": { "main": [ [ { "node": "Durumu 'called' yap", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
