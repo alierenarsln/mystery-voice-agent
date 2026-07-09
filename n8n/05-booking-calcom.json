@@ -94,7 +94,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ results: [ { toolCallId: $('Tool çağrısını ayıkla').item.json.toolCallId, result: 'Uygun saatler: ' + (($json.data && $json.data.slots) ? JSON.stringify($json.data.slots).slice(0, 600) : 'şu an müsaitlik alınamadı') } ] }) }}",
+        "responseBody": "={{ JSON.stringify({ results: [ { toolCallId: $('Tool çağrısını ayıkla').item.json.toolCallId, result: 'Uygun saatler: ' + (Object.keys($json.data || {}).length ? Object.entries($json.data).slice(0,3).map(([d,arr]) => d + ': ' + (arr||[]).slice(0,4).map(s => (s.start||'').slice(11,16)).join(', ')).join(' | ') : 'bu tarihte müsaitlik yok') } ] }) }}",
         "options": {}
       },
       "id": "e5000000-0007-4a00-9001-000000000007",
