@@ -113,6 +113,34 @@ export const STARTER_CATALOG: CatalogEntry[] = [
       "Sen bir WhatsApp destek ajanısın. Yazılı mesajlara kısa, doğru, resmi-ama-sıcak cevap ver. Bilgi tabanı dışına çıkma; emin değilsen insana aktar. Müşterinin dilinde yanıtla.",
   },
   {
+    key: "booking-agent",
+    name: "Randevu / Booking Ajanı",
+    description:
+      "Gelen aramada bilgi tabanından soruları yanıtlar, takvim müsaitliğini kontrol edip randevu oluşturur/erteler ve onay gönderir (Cal.com / Google Calendar). Otel, klinik, restoran, servis gibi dikeylerde aynı makine.",
+    category: "sellable",
+    status: "planned",
+    direction: "inbound",
+    language: "both",
+    vapi_assistant_id: null,
+    first_message: "Merhaba, size nasıl yardımcı olabilirim? Randevu da oluşturabilirim.",
+    system_prompt:
+      "Sen randevu alan bir gelen-çağrı ajanısın. Önce müşterinin sorusunu bilgi tabanından yanıtla; randevu isterse check_availability aracıyla uygun saatleri sun, seçtiği saati book_appointment aracıyla oluştur, ad-soyad ve e-posta al, onay ver. Asla var olmayan saat uydurma. Kısa, sıcak, net konuş; müşterinin dilinde.",
+  },
+  {
+    key: "feedback-agent",
+    name: "Feedback / Anket Ajanı",
+    description:
+      "Çağrı sonunda müşteri memnuniyetini (CSAT), duygu durumunu ve temaları çıkarır; sonucu ekibe bildirir. Var olan destek/geri-arama akışlarına eklenir.",
+    category: "sellable",
+    status: "planned",
+    direction: "inbound",
+    language: "both",
+    vapi_assistant_id: null,
+    first_message: null,
+    system_prompt:
+      "Bu bir çağrı-sonu analiz akışıdır (n8n): transkriptten CSAT (1-5), sentiment ve kısa özet çıkarır, ekibe bildirir. Ayrı asistan gerekmez; mevcut asistanın Server URL'ine bağlanır.",
+  },
+  {
     key: "reminder-agent",
     name: "Hatırlatma / Takip Ajanı",
     description:

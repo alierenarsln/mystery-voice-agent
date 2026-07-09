@@ -1,0 +1,92 @@
+{
+  "name": "MV — Feedback / Anket (çağrı sonu)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feedback",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "f6000000-0001-4a00-9001-000000000001",
+      "name": "Vapi end-of-call webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 220, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = ($json.body && $json.body.message) || $json.message || {};\nif (m.type !== 'end-of-call-report') return [];\nconst transcript = (m.artifact && m.artifact.transcript) || m.transcript || '';\nconst phone = (m.call && m.call.customer && m.call.customer.number) || '';\nif (!transcript) return [];\nreturn [{ json: { transcript, phone } }];"
+      },
+      "id": "f6000000-0002-4a00-9001-000000000002",
+      "name": "Transkripti al",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 440, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'anthropic/claude-haiku-4-5-20251001', response_format: { type: 'json_object' }, temperature: 0.2, messages: [ { role: 'system', content: 'Çağrı transkriptinden müşteri memnuniyetini çıkar. SADECE şu JSON: {\"csat\": <1-5 int, yoksa null>, \"sentiment\": \"positive|neutral|negative\", \"summary\": <kısa TR özet>, \"themes\": [<0-3 kısa tema>]}' }, { role: 'user', content: ($json.transcript || '').slice(0, 12000) } ] }) }}",
+        "options": {}
+      },
+      "id": "f6000000-0003-4a00-9001-000000000003",
+      "name": "OpenRouter memnuniyet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 660, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let o = { csat: null, sentiment: 'neutral', summary: '', themes: [] };\ntry { const c = $json.choices?.[0]?.message?.content || '{}'; o = JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}') + 1)); } catch (e) {}\no.phone = $('Transkripti al').item.json.phone;\nreturn [{ json: o }];"
+      },
+      "id": "f6000000-0004-4a00-9001-000000000004",
+      "name": "Sonucu ayıkla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 880, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '📝 *Çağrı geri bildirimi* — CSAT: ' + ($json.csat ?? '-') + '/5 · ' + ($json.sentiment || '') + ($json.phone ? (' · ' + $json.phone) : '') + '\\n' + ($json.summary || '') + (($json.themes && $json.themes.length) ? ('\\nTemalar: ' + $json.themes.join(', ')) : '') }) }}",
+        "options": {}
+      },
+      "id": "f6000000-0005-4a00-9001-000000000005",
+      "name": "Slack'e bildir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1100, 300 ]
+    },
+    {
+      "parameters": {
+        "content": "## Feedback / Anket (çağrı sonu)\nVapi asistanı (destek/geri-arama vb.) araması bitince Vapi buraya end-of-call-report POST eder.\nAkış: transkript → OpenRouter ile CSAT + sentiment + özet çıkar → Slack'e bildir.\n\nİstersen 'Slack'e bildir' yerine/yanına Supabase'e yazan bir HTTP node ekleyip trend tut.\n\n**Vapi asistan → Server URL:** bu webhook'un Production URL'i (destek asistanına eklersen her çağrı sonrası memnuniyet ölçülür).\n**n8n env:** OPENROUTER_API_KEY, SLACK_WEBHOOK_URL",
+        "height": 280,
+        "width": 400
+      },
+      "id": "f6000000-0006-4a00-9001-000000000006",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 220, 420 ]
+    }
+  ],
+  "connections": {
+    "Vapi end-of-call webhook": { "main": [ [ { "node": "Transkripti al", "type": "main", "index": 0 } ] ] },
+    "Transkripti al": { "main": [ [ { "node": "OpenRouter memnuniyet", "type": "main", "index": 0 } ] ] },
+    "OpenRouter memnuniyet": { "main": [ [ { "node": "Sonucu ayıkla", "type": "main", "index": 0 } ] ] },
+    "Sonucu ayıkla": { "main": [ [ { "node": "Slack'e bildir", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

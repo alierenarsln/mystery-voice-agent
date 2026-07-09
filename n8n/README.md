@@ -18,6 +18,8 @@ n8n → **Settings → Environments/Variables** (self-host'ta `.env` veya `N8N_.
 | `SLACK_WEBHOOK_URL` | Slack incoming webhook (lead bildirimi) |
 | `WHATSAPP_TOKEN` | Meta WhatsApp kalıcı token |
 | `WHATSAPP_VERIFY_TOKEN` | Meta webhook doğrulama token'ı (kendin belirle) |
+| `CAL_API_KEY` | Cal.com API anahtarı (randevu) |
+| `CAL_EVENT_TYPE_ID` | Cal.com event type numarası (randevu) |
 
 ## Workflow'lar
 
@@ -27,6 +29,8 @@ n8n → **Settings → Environments/Variables** (self-host'ta `.env` veya `N8N_.
 | `02-lead-qualifier-routing.json` | Lead Niteleme | Vapi end-of-call webhook | Transkript → OpenRouter BANT → sıcaksa Slack | Telefon (arama için) |
 | `03-whatsapp-agent.json` | WhatsApp Ajanı | Meta webhook (GET doğrula + POST mesaj) | Mesaj → OpenRouter (GetCTN KB) → WhatsApp yanıt | Meta WhatsApp Business API |
 | `04-reminder-outbound.json` | Hatırlatma/Takip | Webhook POST `{phone,name,message}` | Vapi arama (mesaj firstMessage override) | Telefon (Verimor) |
+| `05-booking-calcom.json` | Randevu/Booking | Vapi tool webhook | tool adına göre: Cal.com müsaitlik / randevu oluştur → Vapi'ye döndür | Cal.com hesabı (+telefon) |
+| `06-feedback-survey.json` | Feedback/Anket | Vapi end-of-call webhook | transkript → OpenRouter CSAT/sentiment → Slack | — (telefonsuz da çalışır) |
 
 ## Gömülü Vapi asistan ID'leri
 - callback-widget: `41b0cb6f-47f0-4c2f-a1d7-7a2ff256a6d6`

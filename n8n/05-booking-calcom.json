@@ -1,0 +1,127 @@
+{
+  "name": "MV — Randevu / Booking (Cal.com tool)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e5000000-0001-4a00-9001-000000000001",
+      "name": "Vapi tool webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 200, 320 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = ($json.body && $json.body.message) || $json.message || {};\nconst list = msg.toolCallList || msg.toolCalls || [];\nconst call = list[0] || {};\nconst id = call.id || call.toolCallId || 'unknown';\nconst fn = call.function || call;\nlet args = fn.arguments;\nif (typeof args === 'string') { try { args = JSON.parse(args); } catch { args = {}; } }\nargs = args || {};\nreturn [{ json: { toolCallId: id, tool: (fn.name || ''), date: args.date || args.datetime || '', name: args.name || '', email: args.email || '', notes: args.notes || '' } }];"
+      },
+      "id": "e5000000-0002-4a00-9001-000000000002",
+      "name": "Tool çağrısını ayıkla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 420, 320 ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "typeValidation": "loose" },
+          "combinator": "and",
+          "conditions": [
+            { "leftValue": "={{ $json.tool }}", "rightValue": "book", "operator": { "type": "string", "operation": "contains" } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5000000-0003-4a00-9001-000000000003",
+      "name": "book_appointment mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [ 640, 320 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.CAL_API_KEY }}" },
+          { "name": "cal-api-version", "value": "2024-08-13" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventTypeId: Number($env.CAL_EVENT_TYPE_ID), start: $json.date, attendee: { name: $json.name, email: $json.email, timeZone: 'Europe/Istanbul' }, metadata: { notes: $json.notes } }) }}",
+        "options": {}
+      },
+      "id": "e5000000-0004-4a00-9001-000000000004",
+      "name": "Cal.com randevu oluştur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 880, 220 ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.cal.com/v2/slots?eventTypeId={{ $env.CAL_EVENT_TYPE_ID }}&start={{ $json.date || $now.toISODate() }}&end={{ $json.date || $now.plus(7,'days').toISODate() }}&timeZone=Europe/Istanbul",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.CAL_API_KEY }}" },
+          { "name": "cal-api-version", "value": "2024-09-04" }
+        ] },
+        "options": {}
+      },
+      "id": "e5000000-0005-4a00-9001-000000000005",
+      "name": "Cal.com müsaitlik",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 880, 420 ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ results: [ { toolCallId: $('Tool çağrısını ayıkla').item.json.toolCallId, result: 'Randevunuz oluşturuldu: ' + ($('Tool çağrısını ayıkla').item.json.date || '') + '. Onay e-postası gönderildi.' } ] }) }}",
+        "options": {}
+      },
+      "id": "e5000000-0006-4a00-9001-000000000006",
+      "name": "Booking sonucu döndür",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [ 1120, 220 ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ results: [ { toolCallId: $('Tool çağrısını ayıkla').item.json.toolCallId, result: 'Uygun saatler: ' + (($json.data && $json.data.slots) ? JSON.stringify($json.data.slots).slice(0, 600) : 'şu an müsaitlik alınamadı') } ] }) }}",
+        "options": {}
+      },
+      "id": "e5000000-0007-4a00-9001-000000000007",
+      "name": "Müsaitlik sonucu döndür",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [ 1120, 420 ]
+    },
+    {
+      "parameters": {
+        "content": "## Randevu / Booking (Cal.com tool)\nVapi asistanına 2 tool ekle, ikisinin de Server URL'i bu webhook olsun:\n- `check_availability(date)` → uygun saatleri döndürür\n- `book_appointment(date, name, email, notes)` → randevu oluşturur\n\nAkış tool adına göre dallanır (book* içeriyorsa oluştur, değilse müsaitlik).\n\n**n8n env:** CAL_API_KEY (cal.com API key), CAL_EVENT_TYPE_ID (event type numarası).\nGoogle Calendar istersen bu iki HTTP node'unu Google Calendar node'larıyla değiştir; gerisi aynı.\nNot: cal.com API sürümü (v2) hesabına göre ufak farklılık gösterebilir; ilk canlı testte endpoint'i doğrula.",
+        "height": 320,
+        "width": 420
+      },
+      "id": "e5000000-0008-4a00-9001-000000000008",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 200, 460 ]
+    }
+  ],
+  "connections": {
+    "Vapi tool webhook": { "main": [ [ { "node": "Tool çağrısını ayıkla", "type": "main", "index": 0 } ] ] },
+    "Tool çağrısını ayıkla": { "main": [ [ { "node": "book_appointment mı?", "type": "main", "index": 0 } ] ] },
+    "book_appointment mı?": { "main": [ [ { "node": "Cal.com randevu oluştur", "type": "main", "index": 0 } ], [ { "node": "Cal.com müsaitlik", "type": "main", "index": 0 } ] ] },
+    "Cal.com randevu oluştur": { "main": [ [ { "node": "Booking sonucu döndür", "type": "main", "index": 0 } ] ] },
+    "Cal.com müsaitlik": { "main": [ [ { "node": "Müsaitlik sonucu döndür", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
