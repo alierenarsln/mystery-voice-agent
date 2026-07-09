@@ -117,6 +117,8 @@ export interface Agent {
   direction: AgentDirection;
   language: AgentLanguage;
   vapi_assistant_id: string | null;
+  elevenlabs_agent_id: string | null;
+  platform: "vapi" | "elevenlabs" | "tool" | "n8n";
   phone_number_id: string | null;
   first_message: string | null;
   system_prompt: string | null;

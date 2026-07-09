@@ -37,6 +37,8 @@ export default function AgentEditorPage() {
   const [saving, setSaving] = React.useState(false);
   const [pulling, setPulling] = React.useState(false);
   const [syncing, setSyncing] = React.useState(false);
+  const [pullingEl, setPullingEl] = React.useState(false);
+  const [syncingEl, setSyncingEl] = React.useState(false);
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
 
@@ -71,6 +73,7 @@ export default function AgentEditorPage() {
         direction: agent.direction,
         language: agent.language,
         vapi_assistant_id: agent.vapi_assistant_id || null,
+        elevenlabs_agent_id: agent.elevenlabs_agent_id || null,
         phone_number_id: agent.phone_number_id || null,
         first_message: agent.first_message || null,
         system_prompt: agent.system_prompt || null,
@@ -123,6 +126,41 @@ export default function AgentEditorPage() {
     }
   }
 
+  async function pullFromEleven() {
+    setPullingEl(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch(`/api/agents/${id}/elevenlabs`);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "elevenlabs_error");
+      set("system_prompt", json.system_prompt ?? "");
+      set("first_message", json.first_message ?? "");
+      setNotice("ElevenLabs ✓");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setPullingEl(false);
+    }
+  }
+
+  async function pushToEleven() {
+    await save();
+    setSyncingEl(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch(`/api/agents/${id}/elevenlabs`, { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "elevenlabs_error");
+      setNotice("ElevenLabs'e gönderildi");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSyncingEl(false);
+    }
+  }
+
   async function remove() {
     if (!agent) return;
     if (!confirm(t(lang, "common.delete") + "?")) return;
@@ -141,6 +179,7 @@ export default function AgentEditorPage() {
   }
 
   const hasVapi = !!(agent.vapi_assistant_id && agent.vapi_assistant_id.trim());
+  const hasEleven = !!(agent.elevenlabs_agent_id && agent.elevenlabs_agent_id.trim());
 
   return (
     <div className="flex flex-col gap-5">
@@ -280,6 +319,33 @@ export default function AgentEditorPage() {
             <Button variant="outline" onClick={pushToVapi} disabled={!hasVapi || syncing}>
               <CloudUpload size={15} />{" "}
               {syncing ? t(lang, "agents.syncing") : t(lang, "agents.sync")}
+            </Button>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel
+        title="ElevenLabs"
+        description={hasEleven ? undefined : "Bu ürüne ElevenLabs Convai ajanı bağlı değil."}
+      >
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label>ElevenLabs Agent ID</Label>
+            <Input
+              placeholder="agent_…"
+              value={agent.elevenlabs_agent_id ?? ""}
+              onChange={(e) => set("elevenlabs_agent_id", e.target.value)}
+              style={{ fontFamily: "var(--font-mono)" }}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={pullFromEleven} disabled={!hasEleven || pullingEl}>
+              <CloudDownload size={15} />{" "}
+              {pullingEl ? t(lang, "agents.pulling") : t(lang, "agents.pull")}
+            </Button>
+            <Button variant="outline" onClick={pushToEleven} disabled={!hasEleven || syncingEl}>
+              <CloudUpload size={15} />{" "}
+              {syncingEl ? t(lang, "agents.syncing") : t(lang, "agents.sync")}
             </Button>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
   CalendarClock,
   PhoneIncoming,
   Sparkles,
+  MessagesSquare,
   Sun,
   Moon,
   LogOut,
@@ -24,6 +25,7 @@ import {
 const nav = [
   { href: "/app", key: "nav.overview" as DictKey, icon: LayoutDashboard },
   { href: "/app/agents", key: "nav.agents" as DictKey, icon: Boxes },
+  { href: "/app/conversations", key: "nav.conversations" as DictKey, icon: MessagesSquare },
   { href: "/app/callbacks", key: "nav.callbacks" as DictKey, icon: PhoneIncoming },
   { href: "/app/demos", key: "nav.demos" as DictKey, icon: Sparkles },
   { href: "/app/targets", key: "nav.targets" as DictKey, icon: Users },
