@@ -1,0 +1,114 @@
+{
+  "name": "MV — ElevenLabs Transkript Çıkarma & Analiz",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenlabs-transcript",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a7000000-0001-4a00-9001-000000000001",
+      "name": "ElevenLabs post-call webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ 200, 320 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || $json;\nif (b.type && b.type !== 'post_call_transcription') return [];\nconst d = b.data || b;\nconst turns = d.transcript || [];\n// Yapılandırılmış transkript: [mm:ss] KONUŞMACI: metin\nconst pad = n => String(n).padStart(2,'0');\nconst fmt = s => (s==null?'':`[${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}] `);\nconst text = turns.map(t => `${fmt(t.time_in_call_secs)}${(t.role==='agent'?'AJAN':'MÜŞTERİ')}: ${t.message||''}`).join('\\n');\nreturn [{ json: {\n  conversation_id: d.conversation_id || '',\n  agent_id: d.agent_id || '',\n  duration_sec: d.metadata?.call_duration_secs ?? null,\n  turns: turns.length,\n  el_summary: d.analysis?.transcript_summary || '',\n  el_success: d.analysis?.call_successful || '',\n  transcript: text\n} }];"
+      },
+      "id": "a7000000-0002-4a00-9001-000000000002",
+      "name": "Transkripti yapılandır",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 420, 320 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'anthropic/claude-sonnet-4.5', response_format: { type: 'json_object' }, temperature: 0.2, messages: [ { role: 'system', content: 'Bir çağrı transkriptini değerlendir. SADECE şu JSON: {\"overall_score\": <0-100 int>, \"csat\": <1-5 int, yoksa null>, \"summary\": <kısa TR özet>, \"red_flags\": [<0-3 kritik sorun>], \"topics\": [<0-4 konu>]}' }, { role: 'user', content: ($json.transcript || '').slice(0, 16000) } ] }) }}",
+        "options": {}
+      },
+      "id": "a7000000-0003-4a00-9001-000000000003",
+      "name": "OpenRouter analiz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 660, 320 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let a = { overall_score: null, csat: null, summary: '', red_flags: [], topics: [] };\ntry { const c = $json.choices?.[0]?.message?.content || '{}'; a = JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}')+1)); } catch(e){}\nconst src = $('Transkripti yapılandır').item.json;\nreturn [{ json: { ...a, conversation_id: src.conversation_id, duration_sec: src.duration_sec, turns: src.turns, el_summary: src.el_summary, transcript: src.transcript } }];"
+      },
+      "id": "a7000000-0004-4a00-9001-000000000004",
+      "name": "Sonucu birleştir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 880, 320 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/conversation_transcripts",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "apikey", "value": "={{ $env.SUPABASE_SERVICE_KEY }}" },
+          { "name": "Authorization", "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}" },
+          { "name": "Content-Type", "value": "application/json" },
+          { "name": "Prefer", "value": "return=minimal" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'elevenlabs', conversation_id: $json.conversation_id, duration_sec: $json.duration_sec, overall_score: $json.overall_score, csat: $json.csat, summary: $json.summary, red_flags: $json.red_flags, topics: $json.topics, transcript: $json.transcript, org_id: '00000000-0000-0000-0000-000000000001' }) }}",
+        "options": {}
+      },
+      "id": "a7000000-0005-4a00-9001-000000000005",
+      "name": "Supabase'e kaydet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1100, 220 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '🎙️ *Yeni konuşma transkripti* (skor ' + ($json.overall_score ?? '-') + '/100, CSAT ' + ($json.csat ?? '-') + ')\\n' + ($json.summary || '') + (($json.red_flags && $json.red_flags.length) ? ('\\n🚩 ' + $json.red_flags.join(' · ')) : '') }) }}",
+        "options": {}
+      },
+      "id": "a7000000-0006-4a00-9001-000000000006",
+      "name": "Slack'e bildir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 1100, 420 ]
+    },
+    {
+      "parameters": {
+        "content": "## ElevenLabs Transkript Çıkarma & Analiz\nElevenLabs her arama bitince buraya `post_call_transcription` webhook'u yollar.\nAkış: transkripti yapılandır (konuşmacı + [mm:ss]) → OpenRouter ile skor/CSAT/özet/red-flag/konu → Supabase'e kaydet + Slack'e bildir.\n\n**ElevenLabs → Settings → Webhooks:** URL = bu akışın Production URL'i, event = post_call_transcription.\n**n8n env:** OPENROUTER_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY, SLACK_WEBHOOK_URL.\n**Tablo:** conversation_transcripts (migration 0006). İstemezsen 'Supabase'e kaydet' node'unu silebilirsin.",
+        "height": 300,
+        "width": 420
+      },
+      "id": "a7000000-0007-4a00-9001-000000000007",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 200, 460 ]
+    }
+  ],
+  "connections": {
+    "ElevenLabs post-call webhook": { "main": [ [ { "node": "Transkripti yapılandır", "type": "main", "index": 0 } ] ] },
+    "Transkripti yapılandır": { "main": [ [ { "node": "OpenRouter analiz", "type": "main", "index": 0 } ] ] },
+    "OpenRouter analiz": { "main": [ [ { "node": "Sonucu birleştir", "type": "main", "index": 0 } ] ] },
+    "Sonucu birleştir": { "main": [ [ { "node": "Supabase'e kaydet", "type": "main", "index": 0 }, { "node": "Slack'e bildir", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
