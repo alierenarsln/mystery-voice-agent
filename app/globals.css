@@ -1768,3 +1768,15 @@
     height: 45% !important;
   }
 }
+
+/* Pricing — product suite strip */
+.mv-landing .price-products { max-width: 760px; margin: 56px auto 0; }
+.mv-landing .price-product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mv-landing .price-product {
+  display: flex; align-items: center; gap: 8px; padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface-card); font-size: 13px; font-weight: 500; color: var(--foreground);
+}
+.mv-landing .price-product-ico { color: var(--primary); flex: none; display: inline-flex; }
+@media (max-width: 900px) { .mv-landing .price-product-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .mv-landing .price-product-grid { grid-template-columns: 1fr; } }

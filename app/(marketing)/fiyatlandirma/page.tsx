@@ -1,7 +1,28 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CircleCheck } from "lucide-react";
+import {
+  CircleCheck,
+  PhoneCall,
+  Headphones,
+  CalendarClock,
+  PhoneIncoming,
+  Filter,
+  MessageCircle,
+  Bell,
+  Star,
+} from "lucide-react";
 import { ContentShell } from "@/components/marketing/content-shell";
+
+const PRODUCTS = [
+  { icon: <PhoneCall size={18} />, t: "Gizli Müşteri Denetimi" },
+  { icon: <Headphones size={18} />, t: "Gelen Destek Ajanı" },
+  { icon: <CalendarClock size={18} />, t: "Randevu / Booking" },
+  { icon: <PhoneIncoming size={18} />, t: "Web Geri-Arama" },
+  { icon: <Filter size={18} />, t: "Lead Niteleme" },
+  { icon: <MessageCircle size={18} />, t: "WhatsApp Ajanı" },
+  { icon: <Bell size={18} />, t: "Hatırlatma / Takip" },
+  { icon: <Star size={18} />, t: "Feedback / Anket" },
+];
 
 export const metadata: Metadata = {
   title: "Fiyatlandırma · Mystery Voice",
@@ -93,6 +114,21 @@ export default function PricingPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+
+      <div className="price-products">
+        <h2 className="h2" style={{ marginBottom: 6, textAlign: "center" }}>Tüm planlarda kurulabilen ürünler</h2>
+        <p className="lead" style={{ textAlign: "center", margin: "0 auto 28px", maxWidth: 560 }}>
+          Tek platform, bir sesli ajan ailesi — ihtiyacına göre aç, panelden yönet.
+        </p>
+        <div className="price-product-grid">
+          {PRODUCTS.map((p) => (
+            <div className="price-product" key={p.t}>
+              <span className="price-product-ico">{p.icon}</span>
+              <span>{p.t}</span>
+            </div>
+          ))}
         </div>
       </div>
 

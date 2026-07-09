@@ -159,15 +159,17 @@ export function DashboardShell({
             <ExternalLink size={15} />
             {t(lang, "nav.backToSite")}
           </Link>
-          <div
+          <Link
+            href="/app/account"
             style={{
+              display: "block",
               padding: 12,
               borderRadius: "var(--radius-lg)",
               background: "rgba(255,255,255,0.05)",
             }}
           >
             <div style={{ fontSize: 12, color: "var(--sidebar-foreground)", marginBottom: 4 }}>
-              Oturum
+              {t(lang, "nav.account")}
             </div>
             <div
               className="truncate"
@@ -176,7 +178,7 @@ export function DashboardShell({
             >
               {email ?? "—"}
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
 
@@ -259,7 +261,9 @@ export function DashboardShell({
             >
               <LogOut size={16} />
             </button>
-            <div
+            <Link
+              href="/app/account"
+              title={t(lang, "nav.account")}
               className="flex items-center justify-center"
               style={{
                 width: 34,
@@ -272,7 +276,7 @@ export function DashboardShell({
               }}
             >
               {initials}
-            </div>
+            </Link>
           </div>
         </header>
 
