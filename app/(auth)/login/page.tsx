@@ -114,6 +114,29 @@ export default function LoginPage() {
     }
   }
 
+  async function sendReset() {
+    if (!email) {
+      setError(t(lang, "auth.email"));
+      return;
+    }
+    setBusy("magic");
+    setError("");
+    setNotice("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${siteUrl}/reset-password`,
+      });
+      if (error) setError(error.message);
+      else setNotice(t(lang, "auth.resetSent"));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function sendMagicLink() {
     if (!email) {
       setError(t(lang, "auth.email"));
@@ -223,6 +246,20 @@ export default function LoginPage() {
               {t(lang, mode === "signup" ? "auth.signup" : "auth.signin")}
             </Button>
           </form>
+
+          {mode === "signin" && (
+            <div className="mt-2 text-center">
+              <button
+                type="button"
+                onClick={sendReset}
+                disabled={busy !== null}
+                className="text-xs underline"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                {t(lang, "auth.forgot")}
+              </button>
+            </div>
+          )}
 
           {notice && (
             <div
