@@ -20,6 +20,13 @@ import {
   Share2,
   Send,
   Mail,
+  Headphones,
+  CalendarClock,
+  PhoneIncoming,
+  Filter,
+  MessageCircle,
+  Bell,
+  Star,
 } from "lucide-react";
 
 const BRANDS = ["scktr", "globalctn", "getctn", "itrdubai"];
@@ -84,6 +91,17 @@ const SOLUTIONS = {
     { t: "Finans & Danışmanlık", d: "Mevzuata duyarlı görüşmelerde güvence." },
   ],
 };
+
+const PRODUCTS = [
+  { icon: <PhoneCall size={20} />, t: "Gizli Müşteri Denetimi", d: "Satış ekibini gerçek aramalarla test edip rubriğe göre puanlar." },
+  { icon: <Headphones size={20} />, t: "Gelen Destek Ajanı", d: "Sık soruları bilgi tabanından 7/24 yanıtlar, gerekince insana aktarır." },
+  { icon: <CalendarClock size={20} />, t: "Randevu / Booking", d: "Takvim müsaitliğini kontrol edip randevu oluşturur ve onay gönderir." },
+  { icon: <PhoneIncoming size={20} />, t: "Web Geri-Arama", d: "Sitene gömülen widget'tan gelen numarayı saniyeler içinde geri arar." },
+  { icon: <Filter size={20} />, t: "Lead Niteleme", d: "Gelen leadleri BANT ile niteler, sıcak olanı satış ekibine devreder." },
+  { icon: <MessageCircle size={20} />, t: "WhatsApp Ajanı", d: "WhatsApp'tan gelen yazılı sorulara bilgi tabanından anında yanıt verir." },
+  { icon: <Bell size={20} />, t: "Hatırlatma / Takip", d: "Randevu, ödeme veya eksik evrak için otomatik hatırlatma araması yapar." },
+  { icon: <Star size={20} />, t: "Feedback / Anket", d: "Çağrı sonu memnuniyeti (CSAT) ölçer, özet ve temaları ekibe raporlar." },
+];
 
 const ROLES = [
   {
@@ -342,6 +360,7 @@ export function LandingContent() {
               </div>
             </div>
             <a href="#nasil">Nasıl çalışır</a>
+            <a href="#urunler">Ürünler</a>
             <Link href="/fiyatlandirma">Fiyatlandırma</Link>
             <a href="#blog">Blog</a>
             <a href="#faq">SSS</a>
@@ -640,6 +659,28 @@ export function LandingContent() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PRODUCTS */}
+      <section id="urunler">
+        <div className="wrap">
+          <div className="sec-head center reveal">
+            <span className="eyebrow">Ürünler</span>
+            <h2 className="h2">Tek platform, bir sesli ajan ailesi</h2>
+            <p className="lead">
+              Gelen destekten randevuya, geri-aramadan gizli müşteriye — hepsi aynı panelden kurulur, yönetilir ve puanlanır.
+            </p>
+          </div>
+          <div className="product-grid">
+            {PRODUCTS.map((p, i) => (
+              <div className={`product-card reveal${i % 4 ? ` d${i % 4}` : ""}`} key={p.t}>
+                <span className="product-ico">{p.icon}</span>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
