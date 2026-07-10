@@ -32,6 +32,7 @@ n8n → **Settings → Environments/Variables** (self-host'ta `.env` veya `N8N_.
 | `05-booking-calcom.json` | Randevu/Booking | Vapi tool webhook | tool adına göre: Cal.com müsaitlik / randevu oluştur → Vapi'ye döndür | Cal.com hesabı (+telefon) |
 | `06-feedback-survey.json` | Feedback/Anket | Vapi end-of-call webhook | transkript → OpenRouter CSAT/sentiment → Slack | — (telefonsuz da çalışır) |
 | `07-elevenlabs-transcript.json` | Transkript Çıkarma | ElevenLabs post-call webhook | yapılandırılmış transkript ([mm:ss]+konuşmacı) → OpenRouter skor/CSAT/özet → Supabase + Slack | — (ElevenLabs konuşması yeter) |
+| `08-run-due-cron.json` | Zamanlama cron | Her 5 dk (schedule) | Vercel `/api/calls/run-due` tetikler → planlı aramaları başlatır | CRON_SECRET (Vercel=n8n aynı) |
 
 ## Gömülü Vapi asistan ID'leri
 - callback-widget: `41b0cb6f-47f0-4c2f-a1d7-7a2ff256a6d6`

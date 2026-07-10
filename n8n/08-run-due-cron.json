@@ -1,0 +1,47 @@
+{
+  "name": "MV — Planlı aramaları çalıştır (cron)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 5 } ] }
+      },
+      "id": "c8000000-0001-4a00-9001-000000000001",
+      "name": "Her 5 dakikada",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [ 240, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mystery-voice-agent-lrwz.vercel.app/api/calls/run-due",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "=Bearer {{ $env.CRON_SECRET }}" }
+        ] },
+        "options": {}
+      },
+      "id": "c8000000-0002-4a00-9001-000000000002",
+      "name": "run-due tetikle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ 460, 300 ]
+    },
+    {
+      "parameters": {
+        "content": "## Planlı aramaları çalıştır (cron)\nHer 5 dakikada Vercel `/api/calls/run-due` endpoint'ini tetikler.\nEndpoint: zamanı gelen (scheduled + scheduled_at<=now) planlı aramaları bulur, ElevenLabs ile arar, durumu 'queued' yapar.\n\n**Şart:** n8n env `CRON_SECRET` = **Vercel'deki CRON_SECRET ile aynı** olmalı (yoksa 401).\nWorkflow'u **Active** yapmayı unutma.",
+        "height": 220,
+        "width": 380
+      },
+      "id": "c8000000-0003-4a00-9001-000000000003",
+      "name": "Not",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [ 240, 400 ]
+    }
+  ],
+  "connections": {
+    "Her 5 dakikada": { "main": [ [ { "node": "run-due tetikle", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
