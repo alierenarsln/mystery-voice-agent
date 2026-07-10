@@ -21,7 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Target, Language } from "@/lib/types";
-import { Plus, Pencil, Trash2, Phone, Users } from "lucide-react";
+import { Plus, Pencil, Trash2, Phone, PhoneCall, Users } from "lucide-react";
 
 const empty = {
   id: "",
@@ -43,22 +43,67 @@ export default function TargetsPage() {
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<Draft>(empty);
   const [saving, setSaving] = React.useState(false);
+  const [callers, setCallers] = React.useState<{ id: string; name: string }[]>([]);
+  const [callerId, setCallerId] = React.useState("");
+  const [callingId, setCallingId] = React.useState<string | null>(null);
+  const [callMsg, setCallMsg] = React.useState("");
+  const [batchRunning, setBatchRunning] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from("targets")
-        .select("*")
-        .order("brand", { ascending: true })
-        .order("created_at", { ascending: true });
-      if (error) throw error;
-      const rows = (data as Target[]) ?? [];
+      const [tRes, aRes] = await Promise.all([
+        supabase.from("targets").select("*").order("brand", { ascending: true }).order("created_at", { ascending: true }),
+        supabase.from("agents").select("id, name").not("elevenlabs_agent_id", "is", null).order("name"),
+      ]);
+      if (tRes.error) throw tRes.error;
+      const rows = (tRes.data as Target[]) ?? [];
       setTargets(rows);
+      const cs = (aRes.data as { id: string; name: string }[]) ?? [];
+      setCallers(cs);
+      setCallerId((prev) => prev || cs[0]?.id || "");
       setState(rows.length === 0 ? "empty" : "ready");
     } catch {
       setState("error");
     }
   }, [supabase]);
+
+  async function callOne(target: Target): Promise<boolean> {
+    if (!callerId) {
+      setCallMsg(lang === "tr" ? "Önce arayan ajan seç (ElevenLabs bağlı bir ürün)." : "Pick a caller agent first.");
+      return false;
+    }
+    setCallingId(target.id);
+    setCallMsg("");
+    try {
+      const res = await fetch(`/api/agents/${callerId}/call`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ to_number: target.phone_e164.replace(/\s/g, "") }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "hata");
+      setCallMsg(`${target.brand} (${target.phone_e164}) aranıyor…`);
+      return true;
+    } catch (e) {
+      setCallMsg(`${target.brand}: ${e instanceof Error ? e.message : "hata"}`);
+      return false;
+    } finally {
+      setCallingId(null);
+    }
+  }
+
+  async function callAll() {
+    const active = targets.filter((t) => t.active);
+    if (!active.length || !callerId) return;
+    if (!confirm(`${active.length} ${lang === "tr" ? "aktif hedef sırayla aranacak. Devam?" : "active targets will be called. Continue?"}`)) return;
+    setBatchRunning(true);
+    for (const tg of active) {
+      await callOne(tg);
+      await new Promise((r) => setTimeout(r, 8000)); // aralarında 8sn
+    }
+    setBatchRunning(false);
+    setCallMsg(lang === "tr" ? "Toplu arama tamamlandı." : "Batch calling done.");
+  }
 
   React.useEffect(() => {
     load();
@@ -110,11 +155,37 @@ export default function TargetsPage() {
   }, {});
 
   const header = (
-    <div className="flex items-center justify-between">
-      <h2 style={{ font: "var(--text-h2)", color: "var(--foreground)" }}>{t(lang, "targets.title")}</h2>
-      <Button onClick={openNew}>
-        <Plus size={16} /> {t(lang, "targets.new")}
-      </Button>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h2 style={{ font: "var(--text-h2)", color: "var(--foreground)" }}>{t(lang, "targets.title")}</h2>
+        <Button onClick={openNew}>
+          <Plus size={16} /> {t(lang, "targets.new")}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
+        <span style={{ font: "var(--text-label)", color: "var(--muted-foreground)" }}>
+          {lang === "tr" ? "Arayan ajan:" : "Caller agent:"}
+        </span>
+        {callers.length === 0 ? (
+          <span style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+            {lang === "tr" ? "ElevenLabs bağlı ürün yok (Ürünler'den bağla)." : "No ElevenLabs-linked product."}
+          </span>
+        ) : (
+          <>
+            <Select value={callerId} onChange={(e) => setCallerId(e.target.value)} style={{ width: "auto", minWidth: 200 }}>
+              {callers.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </Select>
+            <Button variant="outline" size="sm" onClick={callAll} disabled={batchRunning || !callerId}>
+              <PhoneCall size={14} /> {batchRunning ? (lang === "tr" ? "Aranıyor…" : "Calling…") : lang === "tr" ? "Tümünü sırayla ara" : "Call all"}
+            </Button>
+          </>
+        )}
+        {callMsg && (
+          <span className="ml-auto" style={{ font: "var(--text-caption)", color: "var(--primary)" }}>{callMsg}</span>
+        )}
+      </div>
     </div>
   );
 
@@ -149,7 +220,7 @@ export default function TargetsPage() {
               <div
                 className="grid px-5 py-2"
                 style={{
-                  gridTemplateColumns: "1.4fr 1fr 0.6fr 0.7fr 0.5fr 70px",
+                  gridTemplateColumns: "1.4fr 1fr 0.6fr 0.7fr 0.5fr 150px",
                   font: "var(--text-caption)",
                   color: "var(--muted-foreground)",
                   borderBottom: "1px solid var(--border)",
@@ -167,7 +238,7 @@ export default function TargetsPage() {
                   key={tg.id}
                   className="grid items-center px-5"
                   style={{
-                    gridTemplateColumns: "1.4fr 1fr 0.6fr 0.7fr 0.5fr 70px",
+                    gridTemplateColumns: "1.4fr 1fr 0.6fr 0.7fr 0.5fr 150px",
                     padding: "12px 20px",
                     borderBottom: "1px solid var(--border)",
                   }}
@@ -192,6 +263,15 @@ export default function TargetsPage() {
                     </Badge>
                   </span>
                   <span className="flex justify-end gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => callOne(tg)}
+                      disabled={!callerId || callingId === tg.id || batchRunning}
+                      title={lang === "tr" ? "Bu numarayı ara" : "Call this number"}
+                    >
+                      <PhoneCall size={14} /> {callingId === tg.id ? "…" : "Ara"}
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => openEdit(tg)}>
                       <Pencil size={15} />
                     </Button>
