@@ -23,6 +23,7 @@ import {
   CloudUpload,
   Trash2,
   TriangleAlert,
+  PhoneCall,
 } from "lucide-react";
 
 export default function AgentEditorPage() {
@@ -39,6 +40,8 @@ export default function AgentEditorPage() {
   const [syncing, setSyncing] = React.useState(false);
   const [pullingEl, setPullingEl] = React.useState(false);
   const [syncingEl, setSyncingEl] = React.useState(false);
+  const [callTo, setCallTo] = React.useState("");
+  const [calling, setCalling] = React.useState(false);
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
 
@@ -158,6 +161,26 @@ export default function AgentEditorPage() {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setSyncingEl(false);
+    }
+  }
+
+  async function startCall() {
+    setCalling(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch(`/api/agents/${id}/call`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ to_number: callTo.replace(/\s/g, "") }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "call_error");
+      setNotice(`Arama başlatıldı → ${callTo}. Telefon çalıyor…`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCalling(false);
     }
   }
 
@@ -347,6 +370,29 @@ export default function AgentEditorPage() {
               <CloudUpload size={15} />{" "}
               {syncingEl ? t(lang, "agents.syncing") : t(lang, "agents.sync")}
             </Button>
+          </div>
+
+          {/* Start a real outbound call */}
+          <div className="grid gap-2 rounded-lg border p-3">
+            <Label>
+              {lang === "tr" ? "Bu ajanla arama başlat" : "Start a call with this agent"}
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                placeholder="+905xxxxxxxxx"
+                value={callTo}
+                onChange={(e) => setCallTo(e.target.value)}
+                style={{ fontFamily: "var(--font-mono)" }}
+              />
+              <Button onClick={startCall} disabled={!hasEleven || calling || !callTo.trim()}>
+                <PhoneCall size={15} /> {calling ? (lang === "tr" ? "Aranıyor…" : "Calling…") : "Ara"}
+              </Button>
+            </div>
+            <span style={{ font: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+              {lang === "tr"
+                ? "Ajan girdiğin numarayı gerçek olarak arar (ElevenLabs + Twilio)."
+                : "The agent places a real call to this number (ElevenLabs + Twilio)."}
+            </span>
           </div>
         </div>
       </Panel>

@@ -35,6 +35,37 @@ export async function getElevenAgent(agentId: string): Promise<ElevenAgentView> 
   };
 }
 
+/** First connected phone number id (Twilio/SIP imported into ElevenLabs). */
+export async function firstElevenPhoneNumberId(): Promise<string | null> {
+  const res = await fetch(`${BASE}/v1/convai/phone-numbers`, { headers: headers() });
+  if (!res.ok) return null;
+  const j = await res.json();
+  const arr = Array.isArray(j) ? j : (j.phone_numbers ?? []);
+  return (arr[0]?.phone_number_id as string) ?? null;
+}
+
+/** Start a real outbound call: the agent dials `toNumber` via the given number. */
+export async function startElevenOutboundCall(
+  agentId: string,
+  phoneNumberId: string,
+  toNumber: string
+): Promise<{ conversation_id?: string; callSid?: string }> {
+  const res = await fetch(`${BASE}/v1/convai/twilio/outbound-call`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({
+      agent_id: agentId,
+      agent_phone_number_id: phoneNumberId,
+      to_number: toNumber,
+    }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.success) {
+    throw new Error(j.message || `outbound call failed (${res.status})`);
+  }
+  return { conversation_id: j.conversation_id, callSid: j.callSid };
+}
+
 /**
  * Push the edited prompt + first message to an ElevenLabs Convai agent.
  * Language/voice are left untouched (they have model-compat constraints).
